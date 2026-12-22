@@ -64,6 +64,21 @@ test.describe("statcards production smoke", () => {
     });
   });
 
+  test("card of the day renders and opens the player's page", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const link = page.locator("section", { hasText: "Card of the day" }).getByRole("link");
+    const img = link.locator("img");
+    await expect
+      .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(0);
+    await link.click();
+    await page.waitForURL(/\/card\/\d+$/);
+  });
+
   test("browse page links to eras and HOF, which lists players", async ({
     page,
   }) => {
