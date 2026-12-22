@@ -16,7 +16,14 @@ type SearchEntry = {
 const PAGE_SIZE = 8;
 const MAX_MATCHES = 200;
 
-export function PlayerSearch() {
+type Props = {
+  /** Where picking a player goes: this prefix plus the player's id. */
+  hrefPrefix?: string;
+  /** Player to leave out of the results. */
+  excludeId?: string;
+};
+
+export function PlayerSearch({ hrefPrefix = "/card/", excludeId }: Props) {
   const router = useRouter();
   const [entries, setEntries] = useState<SearchEntry[] | null>(null);
   const [query, setQuery] = useState("");
@@ -47,8 +54,9 @@ export function PlayerSearch() {
     if (!fuse || !query.trim()) return [];
     return fuse
       .search(query.trim(), { limit: MAX_MATCHES })
-      .map((r) => r.item);
-  }, [fuse, query]);
+      .map((r) => r.item)
+      .filter((e) => e.id !== excludeId);
+  }, [fuse, query, excludeId]);
 
   const totalPages = Math.max(1, Math.ceil(allResults.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
@@ -56,7 +64,7 @@ export function PlayerSearch() {
   const results = allResults.slice(pageStart, pageStart + PAGE_SIZE);
 
   function go(entry: SearchEntry) {
-    router.push(`/card/${entry.id}`);
+    router.push(`${hrefPrefix}${entry.id}`);
   }
 
   return (

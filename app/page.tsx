@@ -26,6 +26,9 @@ export default function Home() {
         <a href="/random" className={NAV_BUTTON}>
           Surprise me
         </a>
+        <Link href="/compare" className={NAV_BUTTON}>
+          Compare
+        </Link>
         <Link href="/browse" className={NAV_BUTTON}>
           Browse galleries
         </Link>

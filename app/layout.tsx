@@ -20,6 +20,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Link-preview images need absolute URLs. Without this, Next.js falls back
+  // to localhost on hosts other than Vercel (production is on Netlify).
+  metadataBase: new URL("https://statcards.huff.fyi"),
   title: "Stat Cards",
   description: "Generate shareable baseball cards for any MLB player.",
 };

@@ -6,9 +6,16 @@ type Props = {
   playerId: string;
   playerName: string;
   style: string;
+  /** CSS width of the card; the height follows. */
+  width?: string;
 };
 
-export function FlipCard({ playerId, playerName, style }: Props) {
+export function FlipCard({
+  playerId,
+  playerName,
+  style,
+  width = "min(90vw, 400px)",
+}: Props) {
   const [flipped, setFlipped] = useState(false);
   const q = `?style=${style}`;
 
@@ -16,7 +23,7 @@ export function FlipCard({ playerId, playerName, style }: Props) {
     <div
       style={{
         perspective: "1500px",
-        width: "min(90vw, 400px)",
+        width,
         aspectRatio: "800 / 1120",
       }}
     >
