@@ -55,6 +55,15 @@ test.describe("statcards production smoke", () => {
     expect(naturalWidth).toBeGreaterThan(0);
   });
 
+  test("Surprise me opens a random player's card", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Surprise me" }).click();
+    await page.waitForURL(/\/card\/\d+$/);
+    await expect(page.locator('img[src*="/api/card/"]').first()).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
   test("browse page links to eras and HOF, which lists players", async ({
     page,
   }) => {
