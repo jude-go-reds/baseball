@@ -79,6 +79,32 @@ test.describe("statcards production smoke", () => {
     await page.waitForURL(/\/card\/\d+$/);
   });
 
+  test("comparing two players from a card page", async ({ page }) => {
+    await page.goto(`/card/${RUTH_ID}`);
+    await page.getByRole("link", { name: /^Compare with/ }).click();
+    await page.waitForURL(`**/compare?a=${RUTH_ID}`);
+
+    await page.getByRole("searchbox").fill("Greg Maddux");
+    await page.getByRole("button", { name: /Greg Maddux/ }).click();
+    await page.waitForURL(/\/compare\/121578\/\d+$/);
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Babe Ruth vs. Greg Maddux",
+    );
+    await expect(page.getByRole("table")).toHaveCount(3);
+    // Lower ERA wins: Ruth 2.28, Maddux 3.16.
+    await expect(page.getByRole("row", { name: /ERA(?!\+)/ })).toContainText(
+      "2.28 (better)",
+    );
+
+    const og = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+    const { pathname, search } = new URL(og ?? "");
+    const image = await page.request.get(pathname + search);
+    expect(image.headers()["content-type"]).toContain("image/png");
+  });
+
   test("browse page links to eras and HOF, which lists players", async ({
     page,
   }) => {
