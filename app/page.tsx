@@ -21,6 +21,10 @@ export default function Home() {
       <PlayerSearch />
 
       <div className="flex flex-wrap items-center justify-center gap-3">
+        {/* Plain <a>: a <Link> could prefetch /random and reuse its redirect. */}
+        <a href="/random" className={NAV_BUTTON}>
+          Surprise me
+        </a>
         <Link href="/browse" className={NAV_BUTTON}>
           Browse galleries
         </Link>

@@ -55,6 +55,16 @@ export function getAll(): SearchEntry[] {
   return all;
 }
 
+// Players with a known career and recorded stats. getPlayer() returns null
+// for anyone without stats, so linking to them would 404.
+const withCareer = all.filter(
+  (e) => e.years && (e.avg !== undefined || e.era !== undefined),
+);
+
+export function getRandomPlayer(): SearchEntry {
+  return withCareer[Math.floor(Math.random() * withCareer.length)];
+}
+
 export function getHallOfFamers(): SearchEntry[] {
   return all
     .filter((e) => e.hofYear !== undefined)

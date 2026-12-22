@@ -41,6 +41,15 @@ type HistoricalEntry = {
   eraPlus: number | null;
 };
 
+// Fields merged into players.json by build-awards-counts.ts,
+// build-batting.ts and build-pitching.ts. This script doesn't fetch them,
+// so it carries them over from the existing file instead of erasing them.
+const CARRIED_FIELDS = [
+  "mvp", "cyYoung", "roy", "wsChamp", "wsMvp", "allStar", "goldGlove", "silverSlugger",
+  "avg", "hits", "homeRuns", "rbi", "runs", "stolenBases", "atBats",
+  "wins", "losses", "saves", "strikeOuts", "era", "whip", "inningsPitched", "gamesStarted",
+] as const;
+
 type ApiAward = { season?: string; player?: { id?: number } };
 
 const FIRST_MLB_SEASON = 1876;
@@ -169,7 +178,26 @@ async function pool<T, R>(
   return out;
 }
 
+async function readExisting(
+  path: string,
+): Promise<Map<string, Record<string, unknown>>> {
+  let raw: string;
+  try {
+    raw = await readFile(path, "utf8");
+  } catch (err) {
+    // First-ever build: nothing to carry over. Anything else is fatal, so a
+    // bad read can't silently wipe the merged stats.
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return new Map();
+    throw err;
+  }
+  const list = JSON.parse(raw) as Array<Record<string, unknown>>;
+  return new Map(list.map((e) => [String(e.id), e]));
+}
+
 async function main() {
+  const out = join(process.cwd(), "public", "players.json");
+  const existing = await readExisting(out);
+
   const seasons: number[] = [];
   for (let y = FIRST_MLB_SEASON; y <= CURRENT_SEASON; y++) seasons.push(y);
 
@@ -271,12 +299,17 @@ async function main() {
       if (h.opsPlus !== null) entry.opsPlus = h.opsPlus;
       if (h.eraPlus !== null) entry.eraPlus = h.eraPlus;
     }
+    const prev = existing.get(entry.id);
+    if (prev) {
+      for (const f of CARRIED_FIELDS) {
+        if (prev[f] !== undefined) Object.assign(entry, { [f]: prev[f] });
+      }
+    }
     return entry;
   });
 
   entries.sort((a, b) => a.name.localeCompare(b.name));
 
-  const out = join(process.cwd(), "public", "players.json");
   await writeFile(out, JSON.stringify(entries));
   console.log(`Wrote ${entries.length} players to ${out}`);
 }

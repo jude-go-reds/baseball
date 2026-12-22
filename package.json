@@ -10,6 +10,7 @@
     "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "build:players": "npm run build:index && npm run build:awards && npm run build:batting && npm run build:pitching",
     "build:index": "tsx scripts/build-search-index.ts",
     "build:historical": "tsx scripts/import-historical.ts",
     "build:awards": "tsx scripts/build-awards-counts.ts",
