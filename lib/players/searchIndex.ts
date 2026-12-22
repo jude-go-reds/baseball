@@ -61,6 +61,10 @@ const withCareer = all.filter(
   (e) => e.years && (e.avg !== undefined || e.era !== undefined),
 );
 
+export function getPlayersWithCareer(): SearchEntry[] {
+  return withCareer;
+}
+
 export function getRandomPlayer(): SearchEntry {
   return withCareer[Math.floor(Math.random() * withCareer.length)];
 }
