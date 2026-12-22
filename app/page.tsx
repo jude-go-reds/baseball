@@ -29,6 +29,9 @@ export default function Home() {
         <Link href="/compare" className={NAV_BUTTON}>
           Compare
         </Link>
+        <Link href="/guess" className={NAV_BUTTON}>
+          Guess the player
+        </Link>
         <Link href="/browse" className={NAV_BUTTON}>
           Browse galleries
         </Link>

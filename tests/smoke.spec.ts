@@ -105,6 +105,32 @@ test.describe("statcards production smoke", () => {
     expect(image.headers()["content-type"]).toContain("image/png");
   });
 
+  test("a wrong guess reveals a hint and survives a reload", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Guess the player" }).click();
+    await page.waitForURL("**/guess");
+    await expect(page.getByRole("status")).toHaveText("Guess 1 of 6");
+
+    // On the rare day the answer is Ruth, this wins and ends the game.
+    await page.getByRole("searchbox").fill("Babe Ruth");
+    await page.getByRole("button", { name: /Babe Ruth/ }).click();
+    const outcome = page.getByRole("status");
+    await expect(outcome).toHaveText(/Guess 2 of 6|Got it in 1 of 6!/);
+    const text = (await outcome.textContent()) ?? "";
+    if (text.startsWith("Guess")) {
+      await expect(page.getByRole("heading", { name: "Hints" })).toBeVisible();
+    }
+
+    await expect(
+      page.getByRole("heading", { name: "Current streaks" }),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(outcome).toHaveText(text);
+  });
+
   test("browse page links to eras and HOF, which lists players", async ({
     page,
   }) => {
