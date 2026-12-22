@@ -4,13 +4,18 @@ import Fuse from "fuse.js";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-type SearchEntry = {
+export type SearchEntry = {
   id: string;
   name: string;
   team: string;
   teams: string[];
   position: string;
   years: string;
+  avg?: string;
+  era?: string;
+  hofYear?: number;
+  warBat?: number;
+  warPit?: number;
 };
 
 const PAGE_SIZE = 8;
@@ -21,11 +26,20 @@ type Props = {
   hrefPrefix?: string;
   /** Player to leave out of the results. */
   excludeId?: string;
+  /** Called with the picked player instead of navigating. */
+  onSelect?: (entry: SearchEntry) => void;
+  /** Limits who can be found. Keep it stable between renders (useCallback). */
+  filter?: (entry: SearchEntry) => boolean;
 };
 
-export function PlayerSearch({ hrefPrefix = "/card/", excludeId }: Props) {
+export function PlayerSearch({
+  hrefPrefix = "/card/",
+  excludeId,
+  onSelect,
+  filter,
+}: Props) {
   const router = useRouter();
-  const [entries, setEntries] = useState<SearchEntry[] | null>(null);
+  const [allEntries, setAllEntries] = useState<SearchEntry[] | null>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [page, setPage] = useState(0);
@@ -34,9 +48,14 @@ export function PlayerSearch({ hrefPrefix = "/card/", excludeId }: Props) {
   useEffect(() => {
     fetch("/players.json")
       .then((r) => r.json() as Promise<SearchEntry[]>)
-      .then(setEntries)
-      .catch(() => setEntries([]));
+      .then(setAllEntries)
+      .catch(() => setAllEntries([]));
   }, []);
+
+  const entries = useMemo(
+    () => (allEntries && filter ? allEntries.filter(filter) : allEntries),
+    [allEntries, filter],
+  );
 
   const fuse = useMemo(() => {
     if (!entries) return null;
@@ -64,6 +83,11 @@ export function PlayerSearch({ hrefPrefix = "/card/", excludeId }: Props) {
   const results = allResults.slice(pageStart, pageStart + PAGE_SIZE);
 
   function go(entry: SearchEntry) {
+    if (onSelect) {
+      setQuery("");
+      onSelect(entry);
+      return;
+    }
     router.push(`${hrefPrefix}${entry.id}`);
   }
 

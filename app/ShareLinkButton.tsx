@@ -6,9 +6,12 @@ type Props = {
   /** Site-relative path to share. */
   path: string;
   title: string;
+  /** Message to send along with the link. */
+  text?: string;
+  label?: string;
 };
 
-export function ShareLinkButton({ path, title }: Props) {
+export function ShareLinkButton({ path, title, text, label = "Share link" }: Props) {
   const [copied, setCopied] = useState(false);
 
   async function onShare() {
@@ -19,7 +22,7 @@ export function ShareLinkButton({ path, title }: Props) {
     const nav = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
     if (typeof nav.share === "function") {
       try {
-        await nav.share({ url, title });
+        await nav.share({ url, title, text });
         return;
       } catch (err) {
         // User canceled — don't fall through.
@@ -29,12 +32,13 @@ export function ShareLinkButton({ path, title }: Props) {
     }
 
     // Fallback: copy to clipboard.
+    const copy = text ? `${text}\n${url}` : url;
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(copy);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      window.prompt("Copy this URL", url);
+      window.prompt("Copy this", copy);
     }
   }
 
@@ -44,7 +48,7 @@ export function ShareLinkButton({ path, title }: Props) {
       onClick={() => void onShare()}
       className="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-900"
     >
-      {copied ? "Copied!" : "Share link"}
+      {copied ? "Copied!" : label}
     </button>
   );
 }

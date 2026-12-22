@@ -1,4 +1,5 @@
 import birthdayData from "@/data/birthdays.json";
+import { easternDate, hash } from "@/lib/daily";
 import { getPlayersWithCareer, type SearchEntry } from "./searchIndex";
 
 const birthdays = birthdayData as unknown as Record<
@@ -8,16 +9,6 @@ const birthdays = birthdayData as unknown as Record<
 
 const byId = new Map(getPlayersWithCareer().map((p) => [p.id, p]));
 
-// FNV-1a with a final mix: a stable pseudo-random number per string.
-function hash(s: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
-  }
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  return (h ^ (h >>> 13)) >>> 0;
-}
-
 export type CardOfTheDay = { player: SearchEntry; birthYear: number };
 
 /**
@@ -26,15 +17,8 @@ export type CardOfTheDay = { player: SearchEntry; birthYear: number };
  * the next one, so nobody repeats until everyone has had a turn.
  */
 export function getCardOfTheDay(now: Date): CardOfTheDay | null {
-  // Days roll over at midnight US Eastern, whatever the server's time zone.
-  const [year, month, day] = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  })
-    .format(now)
-    .split("-");
+  // Days roll over at midnight US Eastern.
+  const [year, month, day] = easternDate(now).split("-");
   const key = `${month}-${day}`;
 
   const candidates = (birthdays[key] ?? [])
