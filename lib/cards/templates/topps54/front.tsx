@@ -9,7 +9,7 @@ import {
 const BACKGROUNDS = ["#f6d32d", "#f0812f", "#8fc7dc", "#5fae5b", "#ef5a3c", "#f3efe2"];
 const INK = "#1b1512";
 
-export function Topps54Front({ player }: { player: Player }) {
+export function Topps54Front({ player, signature }: { player: Player; signature: boolean }) {
   const bg = BACKGROUNDS[Number(player.id) % BACKGROUNDS.length];
   const red = bg === "#ef5a3c" || bg === "#f0812f" ? "#fff6d8" : "#c8202f";
   const name = player.name.toUpperCase();
@@ -50,8 +50,10 @@ export function Topps54Front({ player }: { player: Player }) {
           <TeamLogo team={player.mainTeam} size={166} color={INK} />
         </Layer>
 
-        <Layer left={0} bottom={0} width={748} height={190} background="linear-gradient(to top, rgba(255,255,255,0.72), rgba(255,255,255,0))" />
-        <Signature name={player.name} width={640} size={128} left={60} bottom={40} />
+        {signature && (
+          <Layer left={0} bottom={0} width={748} height={190} background="linear-gradient(to top, rgba(255,255,255,0.72), rgba(255,255,255,0))" />
+        )}
+        {signature && <Signature name={player.name} width={640} size={128} left={60} bottom={40} />}
       </Box>
     </Box>
   );

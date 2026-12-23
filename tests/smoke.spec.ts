@@ -79,6 +79,29 @@ test.describe("statcards production smoke", () => {
     await expect(card(GRIFFEY_ID, "topps75")).toBeVisible();
   });
 
+  test("a signature can be added to any design and is remembered", async ({
+    page,
+  }) => {
+    const front = page.getByRole("img", { name: "Ken Griffey Jr. front" });
+    const toggle = page.getByRole("switch", { name: "Signature" });
+
+    // 1956 cards came signed; Modern doesn't.
+    await page.goto(`/card/${GRIFFEY_ID}?style=topps56`);
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await page.goto(`/card/${GRIFFEY_ID}`);
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await expect(front).toHaveAttribute("src", /style=modern.*signature=on/);
+
+    // Changing the design keeps it, and so does coming back later.
+    await page.getByRole("link", { name: "1987 Topps" }).click();
+    await expect(front).toHaveAttribute("src", /style=topps87.*signature=on/);
+    await page.goto(`/card/${GRIFFEY_ID}`);
+    await expect(front).toHaveAttribute("src", /style=topps87.*signature=on/);
+  });
+
   test("only All-Stars get the All-Star designs", async ({ page }) => {
     const goldFoil = page.getByRole("link", { name: "Gold Foil" });
     await page.goto(`/card/${GRIFFEY_ID}`);

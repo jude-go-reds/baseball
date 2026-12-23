@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { canUseStyle, isStyle } from "@/lib/cards/templates/styles";
+import { canUseStyle, isStyle, parseSignature } from "@/lib/cards/templates/styles";
 import { getPlayer } from "@/lib/players/getPlayer";
 import { CardViewer } from "./CardViewer";
 import { RecordView } from "./RecordView";
@@ -10,7 +10,7 @@ export default async function CardPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ style?: string; surprise?: string }>;
+  searchParams: Promise<{ style?: string; signature?: string; surprise?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -40,6 +40,7 @@ export default async function CardPage({
         playerName={player.name}
         isAllStar={isAllStar}
         linkStyle={linkStyle}
+        linkSignature={parseSignature(sp.signature)}
       />
     </main>
   );

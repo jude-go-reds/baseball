@@ -4,6 +4,8 @@ import { join } from "node:path";
 // `ImageResponse` drops its built-in font once any are passed, so every
 // design that uses these must set a `fontFamily` from this list.
 const FILES = {
+  /** The renderer's built-in font, for adding others next to it. */
+  Geist: [["Geist.ttf", 400]],
   Anton: [["Anton.ttf", 400]],
   Archivo: [["ArchivoBlack.ttf", 400]],
   Barlow: [

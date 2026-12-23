@@ -1,9 +1,12 @@
 import { ImageResponse } from "next/og";
 import type { CardSide } from "@/lib/cards/types";
 import {
+  cardFonts,
   cardSize,
   getTemplate,
   isSideways,
+  isSignedByDefault,
+  parseSignature,
   parseStyle,
   renderCard,
 } from "@/lib/cards/templates/registry";
@@ -29,13 +32,16 @@ export async function GET(
   const url = new URL(request.url);
   const side = parseSide(url.searchParams.get("side"));
   const style = parseStyle(url.searchParams.get("style"), player.honors.allStar > 0);
-  const { fonts, action = false } = getTemplate(style);
+  const signature =
+    side === "front" &&
+    (parseSignature(url.searchParams.get("signature")) ?? isSignedByDefault(style));
+  const { action = false } = getTemplate(style);
 
-  const [photos, fontData] = await Promise.all([
+  const [photos, fonts] = await Promise.all([
     side === "front"
       ? loadCardPhotos(player.id, player.photoUrl, action)
       : { photoUrl: null, actionUrl: null },
-    fonts ? loadFonts(fonts) : undefined,
+    loadFonts(cardFonts(style, signature)),
   ]);
   // Backs don't show a photo. On fronts, a missing one may turn up later, and
   // one that failed to download should be tried again right away.
@@ -46,14 +52,14 @@ export async function GET(
       : "s-maxage=3600, stale-while-revalidate=2592000";
   }
 
-  return new ImageResponse(renderCard(style, side, { ...player, ...photos }), {
+  return new ImageResponse(renderCard(style, side, { ...player, ...photos }, signature), {
     ...cardSize(isSideways(style)),
-    ...(fontData && { fonts: fontData }),
+    fonts,
     headers: {
       "Cache-Control": `public, ${cache}`,
       // Netlify's CDN keys by path only by default — without this header,
       // ?side=front and ?side=back collide on the same cache entry.
-      "Netlify-Vary": "query=side|style",
+      "Netlify-Vary": "query=side|style|signature",
     },
   });
 }
