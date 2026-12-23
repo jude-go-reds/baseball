@@ -40,7 +40,7 @@ export async function GET(
   const [photos, fonts] = await Promise.all([
     side === "front"
       ? loadCardPhotos(player.id, player.photoUrl, action)
-      : { photoUrl: null, actionUrl: null },
+      : { photoUrl: null, actionUrl: null, cutout: null },
     loadFonts(cardFonts(style, signature)),
   ]);
   // Backs don't show a photo. On fronts, a missing one may turn up later, and

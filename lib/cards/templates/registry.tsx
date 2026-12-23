@@ -57,7 +57,7 @@ const TEMPLATES: Record<Style, Template> = {
   vintage: { front: VintageFront, back: VintageBack, fonts: ["Geist"] },
   minimalist: { front: MinimalistFront, back: MinimalistBack, fonts: ["Geist"] },
   topps54: { front: Topps54Front, back: Topps54Back, fonts: ["Barlow", "Signature", "Script"], action: true },
-  topps56: { front: Topps56Front, back: Topps56Back, fonts: ["Barlow", "Signature", "Script"], action: true },
+  topps56: { front: Topps56Front, back: Topps56Back, fonts: ["Barlow", "Archivo", "Signature", "Script"], action: true },
   topps58: { front: Topps58Front, back: Topps58Back, fonts: ["Barlow", "OldStandard", "Script"] },
   topps61: { front: Topps61Front, back: Topps61Back, fonts: ["Barlow", "Archivo", "Script"] },
   topps75: { front: Topps75Front, back: Topps75Back, fonts: ["Barlow", "Archivo", "Signature", "Script"] },
