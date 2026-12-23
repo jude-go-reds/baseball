@@ -19,6 +19,7 @@ function setBounded(id: string, value: string | null) {
 export async function resolvePhoto(
   id: string,
   playerName: string,
+  birthYear: number | null,
 ): Promise<string | null> {
   if (cache.has(id)) return cache.get(id) ?? null;
 
@@ -28,7 +29,12 @@ export async function resolvePhoto(
     return mlb;
   }
 
-  const wiki = await getWikimediaPhotoUrl(playerName);
-  setBounded(id, wiki);
-  return wiki;
+  try {
+    const wiki = await getWikimediaPhotoUrl(playerName, birthYear);
+    setBounded(id, wiki);
+    return wiki;
+  } catch {
+    // Rate limited or down: go without a photo now, and try again next time.
+    return null;
+  }
 }

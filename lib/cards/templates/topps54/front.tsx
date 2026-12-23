@@ -124,6 +124,7 @@ export function Topps54Front({ player }: { player: Player }) {
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+                objectPosition: "center top",
                 filter: "saturate(1.1) contrast(1.05)",
               }}
             />

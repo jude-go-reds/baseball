@@ -54,6 +54,7 @@ export function VintageFront({ player }: { player: Player }) {
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+                objectPosition: "center top",
                 filter: "sepia(0.4) contrast(1.05)",
               }}
             />

@@ -141,6 +141,7 @@ export function GinterFront({ player }: { player: Player }) {
                     width: "100%",
                     height: "100%",
                     objectFit: "cover",
+                    objectPosition: "center top",
                     filter: "sepia(0.7) contrast(1.05) saturate(0.9)",
                   }}
                 />

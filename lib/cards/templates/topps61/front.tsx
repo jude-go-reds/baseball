@@ -59,6 +59,7 @@ export function Topps61Front({ player }: { player: Player }) {
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+                objectPosition: "center top",
                 filter: "saturate(0.92) contrast(1.02)",
               }}
             />

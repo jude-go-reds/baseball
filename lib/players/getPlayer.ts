@@ -209,7 +209,8 @@ export async function getPlayer(id: string): Promise<Player | null> {
   if (!hittingCareer && !pitchingCareer) return null;
 
   const teams = uniqueTeamsFromSplits(ybyHitting, ybyPitching).slice(0, 4);
-  const photo = await resolvePhoto(String(p.id), p.fullName);
+  const birthYear = p.birthDate ? Number(p.birthDate.slice(0, 4)) : null;
+  const photo = await resolvePhoto(String(p.id), p.fullName, birthYear);
 
   return {
     id: String(p.id),

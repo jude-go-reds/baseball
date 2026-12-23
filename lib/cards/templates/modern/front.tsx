@@ -69,6 +69,7 @@ export function ModernFront({ player }: { player: Player }) {
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+                objectPosition: "center top",
               }}
             />
           ) : (
