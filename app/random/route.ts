@@ -8,7 +8,8 @@ export async function GET() {
   return new Response(null, {
     status: 307,
     headers: {
-      Location: `/card/${getRandomPlayer().id}`,
+      // Marked so the visit isn't counted as interest in the player.
+      Location: `/card/${getRandomPlayer().id}?surprise=1`,
       "Cache-Control": "no-store",
     },
   });

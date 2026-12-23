@@ -58,7 +58,7 @@ test.describe("statcards production smoke", () => {
   test("Surprise me opens a random player's card", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Surprise me" }).click();
-    await page.waitForURL(/\/card\/\d+$/);
+    await page.waitForURL(/\/card\/\d+\?surprise=1$/);
     await expect(page.locator('img[src*="/api/card/"]').first()).toBeVisible({
       timeout: 15_000,
     });
@@ -129,6 +129,21 @@ test.describe("statcards production smoke", () => {
 
     await page.reload();
     await expect(outcome).toHaveText(text);
+  });
+
+  test("search puts better careers, then favorite teams, first", async ({
+    page,
+  }) => {
+    const firstResult = page.getByRole("main").getByRole("listitem").first();
+    await page.goto("/");
+    await page.getByRole("searchbox").fill("smith");
+    await expect(firstResult).toContainText("Ozzie Smith");
+
+    await page.goto("/browse/team/CIN");
+    await page.getByRole("button", { name: /Favorite team/ }).click();
+    await page.goto("/");
+    await page.getByRole("searchbox").fill("smith");
+    await expect(firstResult).toContainText("Elmer Smith");
   });
 
   test("browse page links to eras and HOF, which lists players", async ({

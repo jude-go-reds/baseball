@@ -192,7 +192,8 @@ export function Game({ initialRound, mode }: Props) {
       </p>
 
       {round.status === "playing" ? (
-        <PlayerSearch onSelect={guess} filter={canGuess} />
+        // Not personalized: the order shouldn't look like a hint.
+        <PlayerSearch onSelect={guess} filter={canGuess} personalized={false} />
       ) : (
         round.answer && (
           <div className="flex flex-col items-center gap-4">

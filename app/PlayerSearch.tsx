@@ -3,6 +3,8 @@
 import Fuse from "fuse.js";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePreferences } from "@/lib/hooks/usePreferences";
+import { rankPlayers } from "@/lib/search/rank";
 
 export type SearchEntry = {
   id: string;
@@ -30,6 +32,8 @@ type Props = {
   onSelect?: (entry: SearchEntry) => void;
   /** Limits who can be found. Keep it stable between renders (useCallback). */
   filter?: (entry: SearchEntry) => boolean;
+  /** Put favorites, recently opened players and big careers first. */
+  personalized?: boolean;
 };
 
 export function PlayerSearch({
@@ -37,8 +41,10 @@ export function PlayerSearch({
   excludeId,
   onSelect,
   filter,
+  personalized = true,
 }: Props) {
   const router = useRouter();
+  const prefs = usePreferences();
   const [allEntries, setAllEntries] = useState<SearchEntry[] | null>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -71,11 +77,15 @@ export function PlayerSearch({
 
   const allResults = useMemo(() => {
     if (!fuse || !query.trim()) return [];
-    return fuse
-      .search(query.trim(), { limit: MAX_MATCHES })
+    const matches = fuse
+      .search(query.trim())
       .map((r) => r.item)
       .filter((e) => e.id !== excludeId);
-  }, [fuse, query, excludeId]);
+    // Cut the list only after ranking, so a favorite can't be dropped first.
+    return (
+      personalized ? rankPlayers(matches, query, prefs) : matches
+    ).slice(0, MAX_MATCHES);
+  }, [fuse, query, excludeId, personalized, prefs]);
 
   const totalPages = Math.max(1, Math.ceil(allResults.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
