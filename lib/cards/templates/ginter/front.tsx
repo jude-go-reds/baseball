@@ -1,214 +1,39 @@
 import type { Player } from "../../types";
+import { Box, Layer, Photo, WIDTH, fitText } from "../shared";
 
-// Allen & Ginter — Victorian tobacco-card aesthetic.
-// Cream stock, ornate double border, sepia-washed portrait,
-// ribbon banner with the player's name, "World's Champions" tagline.
+// Allen & Ginter: cream stock with a soft, painting-like portrait that fades
+// into the paper, and engraved lettering underneath.
 
-const PAPER = "#f3e7c4";       // cream stock
-const PAPER_HI = "#fff7d8";    // inner highlight cream
-const SEPIA = "#5a3a1c";       // ink
-const SEPIA_DARK = "#2c1a0c";
-const GOLD = "#a8862a";
-const RIBBON = "#7a1f1a";      // dusty crimson banner
-
-const ORN = String.fromCharCode(0x2022); // bullet — Satori-safe ornament
-const EMDASH = String.fromCharCode(0x2014);
+const CREAM = "#f6eed6";
+const INK = "#3a2a1a";
+const BLUE = "#5b7f95";
 
 export function GinterFront({ player }: { player: Player }) {
+  const name = player.name.toUpperCase();
+  const fade = (to: string) => `linear-gradient(${to}, ${CREAM}, ${CREAM}00)`;
+
   return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        background: PAPER,
-        padding: 18,
-        boxSizing: "border-box",
-        fontFamily: "serif",
-      }}
-    >
-      {/* Outer thin border */}
-      <div
-        style={{
-          display: "flex",
-          flex: 1,
-          flexDirection: "column",
-          background: PAPER,
-          border: `2px solid ${SEPIA_DARK}`,
-          padding: 8,
-        }}
-      >
-        {/* Inner gold border */}
-        <div
-          style={{
-            display: "flex",
-            flex: 1,
-            flexDirection: "column",
-            border: `1px solid ${GOLD}`,
-            padding: 16,
-            background: PAPER_HI,
-            position: "relative",
-          }}
-        >
-          {/* Top header — Allen & Ginter's */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "0 0 6px 0",
-              borderBottom: `1px solid ${SEPIA}`,
-            }}
-          >
-            <span style={{ display: "flex", color: GOLD, fontSize: 14, marginRight: 12 }}>
-              {ORN}
-            </span>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 26,
-                color: SEPIA_DARK,
-                letterSpacing: 6,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                fontFamily: "serif",
-              }}
-            >
-              Allen {String.fromCharCode(0x0026)} Ginter{String.fromCharCode(0x2019)}s
-            </div>
-            <span style={{ display: "flex", color: GOLD, fontSize: 14, marginLeft: 12 }}>
-              {ORN}
-            </span>
-          </div>
+    <Box width="100%" height="100%" position="relative" background={CREAM}>
+      <Layer left={90} top={70}>
+        <Photo src={player.photoUrl} width={620} height={760} empty={CREAM} ink={INK} filter="sepia(0.35) saturate(1.15) contrast(0.95)" />
+      </Layer>
+      <Layer left={90} top={70} width={130} height={760} background={fade("to right")} />
+      <Layer left={580} top={70} width={130} height={760} background={fade("to left")} />
+      <Layer left={90} top={70} width={620} height={110} background={fade("to bottom")} />
+      <Layer left={90} top={640} width={620} height={190} background={fade("to top")} />
 
-          {/* Sub-header — World's Champions */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              padding: "6px 0 12px 0",
-              borderBottom: `1px solid ${GOLD}`,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                fontSize: 14,
-                color: SEPIA,
-                letterSpacing: 4,
-                fontStyle: "italic",
-                textTransform: "uppercase",
-              }}
-            >
-              World{String.fromCharCode(0x2019)}s Champions  {EMDASH}  Base Ball Series
-            </div>
-          </div>
-
-          {/* Photo — sepia-washed inside an inset frame */}
-          <div
-            style={{
-              display: "flex",
-              flex: 1,
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              marginTop: 14,
-              marginBottom: 10,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                width: 540,
-                height: 620,
-                background: "#d8c79c",
-                border: `4px solid ${SEPIA_DARK}`,
-                boxShadow: `0 0 0 2px ${PAPER_HI}, 0 0 0 4px ${GOLD}`,
-                alignItems: "center",
-                justifyContent: "center",
-                overflow: "hidden",
-              }}
-            >
-              {player.photoUrl ? (
-                <img
-                  src={player.photoUrl}
-                  alt={player.name}
-                  width={540}
-                  height={620}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    objectPosition: "center top",
-                    filter: "sepia(0.7) contrast(1.05) saturate(0.9)",
-                  }}
-                />
-              ) : (
-                <div
-                  style={{
-                    display: "flex",
-                    color: SEPIA_DARK,
-                    fontSize: 24,
-                    letterSpacing: 6,
-                    fontWeight: 700,
-                  }}
-                >
-                  NO PORTRAIT
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Ribbon banner — player name */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: RIBBON,
-              color: PAPER_HI,
-              padding: "12px 22px",
-              border: `2px solid ${SEPIA_DARK}`,
-              boxShadow: `inset 0 0 0 2px ${GOLD}`,
-              marginTop: 4,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                fontSize: 38,
-                fontWeight: 900,
-                letterSpacing: 1,
-                fontStyle: "italic",
-                fontFamily: "serif",
-              }}
-            >
-              {player.name}
-            </div>
-          </div>
-
-          {/* Footer line — team / position / years */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              padding: "10px 0 0",
-              fontSize: 16,
-              color: SEPIA,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontStyle: "italic",
-            }}
-          >
-            {[player.position, player.team, player.years]
-              .filter(Boolean)
-              .join("  " + EMDASH + "  ")}
-          </div>
-        </div>
-      </div>
-    </div>
+      <Layer left={0} top={838} width={800} flexDirection="column" alignItems="center" fontFamily="OldStandard" color={INK}>
+        <Box fontWeight={700} letterSpacing={2} lineHeight={1.1} fontSize={fitText(name, 640, 58, WIDTH.oldStandardCaps)}>{name}</Box>
+        <Box fontSize={30} marginTop={4}>{[player.mainTeam, player.years].filter(Boolean).join("  •  ")}</Box>
+        <Box fontWeight={700} fontSize={64} letterSpacing={3} color={BLUE} marginTop={6} lineHeight={1.1}>{"ALLEN & GINTER’S"}</Box>
+        <Box alignItems="center" marginTop={6}>
+          <Box width={120} height={3} background={INK} />
+          <Box fontSize={28} letterSpacing={4} margin="0 18px">{"THE WORLD’S CHAMPIONS"}</Box>
+          <Box width={120} height={3} background={INK} />
+        </Box>
+      </Layer>
+      <Layer left={26} top={26} width={748} height={1068} border={`3px solid ${INK}`} />
+      <Layer left={36} top={36} width={728} height={1048} border={`1px solid ${INK}`} />
+    </Box>
   );
 }

@@ -1,6 +1,8 @@
 import { test, expect, type ConsoleMessage } from "@playwright/test";
 
 const RUTH_ID = "121578";
+const GRIFFEY_ID = "115135";
+const NEVER_ALL_STAR_ID = "118118"; // Jerry Maddox
 
 // URL fragments for requests that are expected to fail on Netlify
 // (Vercel-only telemetry endpoints) — ignore failures from these.
@@ -49,10 +51,52 @@ test.describe("statcards production smoke", () => {
     await expect(cardImg).toBeVisible({ timeout: 15_000 });
 
     // Wait for the image to actually load (not just render the <img> element).
-    const naturalWidth = await cardImg.evaluate(
-      (el) => (el as HTMLImageElement).naturalWidth,
-    );
-    expect(naturalWidth).toBeGreaterThan(0);
+    await expect
+      .poll(() => cardImg.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(0);
+  });
+
+  test("a player's card reopens in the design last picked for them", async ({
+    page,
+  }) => {
+    const card = (id: string, style: string) =>
+      page.locator(`img[src*="/api/card/${id}?style=${style}&side=front"]`);
+
+    await page.goto(`/card/${GRIFFEY_ID}`);
+    await expect(card(GRIFFEY_ID, "modern")).toBeVisible();
+    await page.getByRole("link", { name: "1975 Topps" }).click();
+    await expect(card(GRIFFEY_ID, "topps75")).toBeVisible();
+
+    await page.goto(`/card/${RUTH_ID}`);
+    await expect(card(RUTH_ID, "modern")).toBeVisible();
+
+    // A link that names a design shows it without replacing the saved one.
+    await page.goto(`/card/${GRIFFEY_ID}?style=topps87`);
+    await expect(card(GRIFFEY_ID, "topps87")).toBeVisible();
+    await page.goto(`/card/${GRIFFEY_ID}`);
+    await expect(card(GRIFFEY_ID, "topps75")).toBeVisible();
+  });
+
+  test("only All-Stars get the All-Star designs", async ({ page }) => {
+    const goldFoil = page.getByRole("link", { name: "Gold Foil" });
+    await page.goto(`/card/${GRIFFEY_ID}`);
+    await expect(goldFoil).toBeVisible();
+
+    await page.goto(`/card/${NEVER_ALL_STAR_ID}?style=stargold`);
+    await expect(
+      page.locator(`img[src*="/api/card/${NEVER_ALL_STAR_ID}?style=modern"]`).first(),
+    ).toBeVisible();
+    await expect(goldFoil).toHaveCount(0);
+  });
+
+  test("the 1956 design is sideways", async ({ request }) => {
+    const res = await request.get(`/api/card/${GRIFFEY_ID}?style=topps56&side=front`);
+    expect(res.status()).toBe(200);
+    // A PNG stores its width and height at bytes 16 and 20.
+    const png = await res.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1120, 800]);
   });
 
   test("Surprise me opens a random player's card", async ({ page }) => {

@@ -6,7 +6,7 @@
 // writer via setRemoteSync; the store still keeps localStorage in sync
 // (so reads are instant) but every toggle also fires the remote writer.
 
-import { STYLES, type Style } from "@/lib/cards/templates/registry";
+import { STYLES, type Style } from "@/lib/cards/templates/styles";
 
 const EMPTY: string[] = [];
 const EMPTY_STYLES: Record<string, Style> = {};
@@ -281,6 +281,13 @@ export function toggleFavorite(id: string, style?: Style): boolean {
     stylesCommit(next, false);
   }
   return nowFav;
+}
+
+/** Updates the saved design of a favorite. Does nothing for other players. */
+export function setFavoriteStyle(id: string, style: Style) {
+  const current = stylesReadNow();
+  if (!players.has(id) || !isSafeKey(id) || current[id] === style) return;
+  stylesCommit({ ...current, [id]: style }, false);
 }
 
 export const setAllFavorites = players.setAll;

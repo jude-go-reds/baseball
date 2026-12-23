@@ -15,7 +15,8 @@ import {
   setRemoteFavoriteTeamsSync,
   setRemoteFavoritesSync,
 } from "@/lib/favorites";
-import type { Style } from "@/lib/cards/templates/registry";
+import type { Style } from "@/lib/cards/templates/styles";
+import { clearCardStyles } from "@/lib/cardStyles";
 import { clearCollections, refetchCollections } from "@/lib/collections";
 import { clearRecentPlayers } from "@/lib/recentPlayers";
 import { clearLineups, refetchLineups } from "@/lib/lineups";
@@ -107,6 +108,7 @@ export function FavoritesSyncProvider({ children }: { children: React.ReactNode 
         clearFavorites();
         clearFavoriteTeams();
         clearRecentPlayers();
+        clearCardStyles();
         clearCollections();
         clearLineups();
       }

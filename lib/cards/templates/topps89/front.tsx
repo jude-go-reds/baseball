@@ -1,219 +1,34 @@
 import type { Player } from "../../types";
-import { primaryTeamLogoUrl } from "@/lib/teams/logos";
+import { Box, Layer, Photo, Svg, TeamLogo, WIDTH, fitText, positionName } from "../shared";
 
-// 1989 Upper Deck: clean white card stock, "UPPER DECK '89" wordmark in
-// a black bar with a faux-holographic UD hex up top, big photo, and a
-// green/gold team-color slab at the bottom carrying the player name.
-// (Slug stays `topps89` so existing URLs keep working.)
+// 1989 Upper Deck: white stock with a strip of grass, chalk line and base
+// down the right side, the team logo over the photo, and the name below.
+// (The style is called `topps89` so existing links keep working.)
 
-const PAPER = "#fafaf7";
-const INK = "#0d1721";
-const NAVY = "#102a55";
-const GREEN = "#1f6f43";
-const GOLD = "#d4af37";
-const SILVER = "#cfcfcf";
+const GRASS = `
+<rect width="74" height="940" fill="#2f5a35"/>
+${Array.from({ length: 340 }, (_, i) => `<path d="M${(i * 47) % 74} ${(i * 89) % 940} l${(i % 5) - 2} -9" stroke="${["#4c8050", "#23472a", "#6a9a5f"][i % 3]}" stroke-width="2"/>`).join("")}
+<rect x="10" y="0" width="9" height="420" fill="#f7f5ee"/>
+<rect x="8" y="16" width="62" height="62" fill="#8d9290" stroke="#5a5f5d" stroke-width="3"/>`;
 
 export function Topps89Front({ player }: { player: Player }) {
-  const logo = primaryTeamLogoUrl(player.team);
-
   return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        background: PAPER,
-        padding: 18,
-        boxSizing: "border-box",
-        fontFamily: "sans-serif",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          flex: 1,
-          flexDirection: "column",
-          background: PAPER,
-          border: `2px solid ${INK}`,
-          overflow: "hidden",
-        }}
-      >
-        {/* Top black bar with UPPER DECK wordmark + holo UD hex */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            background: INK,
-            color: PAPER,
-            padding: "8px 16px",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center" }}>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 22,
-                fontWeight: 900,
-                letterSpacing: 6,
-                color: GOLD,
-                textTransform: "uppercase",
-              }}
-            >
-              Upper Deck
-            </div>
-            <div
-              style={{
-                display: "flex",
-                marginLeft: 10,
-                fontSize: 18,
-                fontWeight: 900,
-                fontStyle: "italic",
-                color: PAPER,
-              }}
-            >
-              {String.fromCharCode(0x2019)}89
-            </div>
-          </div>
-          <HoloBadge />
-        </div>
-
-        {/* Photo */}
-        <div
-          style={{
-            display: "flex",
-            flex: 1,
-            background: "#e8e6df",
-            alignItems: "center",
-            justifyContent: "center",
-            overflow: "hidden",
-            position: "relative",
-          }}
-        >
-          {player.photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={player.photoUrl}
-              alt={player.name}
-              width={760}
-              height={780}
-              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }}
-            />
-          ) : (
-            <div
-              style={{
-                display: "flex",
-                color: NAVY,
-                fontSize: 28,
-                letterSpacing: 6,
-                fontWeight: 800,
-              }}
-            >
-              NO PHOTO
-            </div>
-          )}
-
-          {/* Team logo cap, bottom-left */}
-          {logo && (
-            <div
-              style={{
-                position: "absolute",
-                left: 14,
-                bottom: 14,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 76,
-                height: 76,
-                background: PAPER,
-                border: `2px solid ${INK}`,
-                borderRadius: 999,
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={logo}
-                alt=""
-                width={56}
-                height={56}
-                style={{ objectFit: "contain" }}
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Bottom team-color slab */}
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              display: "flex",
-              background: GREEN,
-              color: PAPER,
-              padding: "20px 24px 16px",
-              borderTop: `4px solid ${GOLD}`,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                fontSize: 56,
-                fontWeight: 900,
-                lineHeight: 0.95,
-                letterSpacing: -1,
-                textTransform: "uppercase",
-                flex: 1,
-              }}
-            >
-              {player.name}
-            </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              background: PAPER,
-              color: INK,
-              borderTop: `2px solid ${INK}`,
-              padding: "8px 16px",
-              fontSize: 14,
-              letterSpacing: 4,
-              textTransform: "uppercase",
-              fontWeight: 800,
-            }}
-          >
-            <div style={{ display: "flex", color: GREEN }}>{player.position || "—"}</div>
-            <div style={{ display: "flex", margin: "0 10px", color: SILVER }}>
-              {String.fromCharCode(0x2022)}
-            </div>
-            <div style={{ display: "flex", flex: 1 }}>{player.team}</div>
-            <div style={{ display: "flex", color: NAVY }}>{player.years}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Stylized "holographic" UD hex badge — gold/silver gradient pill with UD.
-function HoloBadge() {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        width: 52,
-        height: 32,
-        background: `linear-gradient(135deg, #f1d27a 0%, #cfcfcf 50%, #f1d27a 100%)`,
-        border: `1px solid #0d1721`,
-        color: "#0d1721",
-        fontSize: 14,
-        fontWeight: 900,
-        letterSpacing: 2,
-      }}
-    >
-      UD
-    </div>
+    <Box width="100%" height="100%" position="relative" background="#fdfdfb">
+      <Layer left={42} top={42}>
+        <Photo src={player.photoUrl} width={642} height={940} />
+      </Layer>
+      <Svg width={74} height={940} body={GRASS} position="absolute" left={684} top={42} />
+      <Layer left={692} top={58} width={62} height={62} alignItems="center" justifyContent="center" fontFamily="Barlow" fontWeight={800} fontSize={player.position.length > 2 ? 30 : 38} color="#17130f">
+        {player.position === "X" ? "" : player.position}
+      </Layer>
+      <Layer right={58} bottom={158} width={158} height={158} borderRadius={79} background="#fff" border="3px solid #cfcfca" alignItems="center" justifyContent="center">
+        <TeamLogo team={player.mainTeam} size={118} color="#1f6f43" />
+      </Layer>
+      <Svg width={60} height={60} position="absolute" left={46} bottom={44} body={`<path d="M30 3 L57 30 L30 57 L3 30Z" fill="#1f7a50"/><path d="M30 15 L45 30 L30 45 L15 30Z" fill="none" stroke="#fff" stroke-width="3"/>`} />
+      <Layer left={124} bottom={48} fontFamily="Barlow" fontWeight={600} fontSize={30} color="#6b6b66">{positionName(player.position)}</Layer>
+      <Layer right={44} bottom={40} fontFamily="Barlow" fontWeight={600} color="#17130f" lineHeight={1} fontSize={fitText(player.name, 440, 68, WIDTH.barlow)}>
+        {player.name}
+      </Layer>
+    </Box>
   );
 }

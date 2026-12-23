@@ -1,226 +1,58 @@
 import type { Player } from "../../types";
+import {
+  Box, Layer, Photo, Signature, TeamLogo, WIDTH, fitText, positionName,
+} from "../shared";
 
-// 1954 Topps: solid bright background, large portrait, big block-letter name,
-// team pennant + position roundel, signature stripe across the photo.
+// 1954 Topps: a bright solid background with the name and logo on top, a big
+// color portrait, a small black-and-white picture, and a signature.
 
-const BG = "#d24a3e";       // bright tomato red
-const BG_DARK = "#9a2f25";
-const CREAM = "#f4ecd2";
-const INK = "#1a0e0a";
-const PENNANT = "#1f2c5c";  // navy pennant
+const BACKGROUNDS = ["#f6d32d", "#f0812f", "#8fc7dc", "#5fae5b", "#ef5a3c", "#f3efe2"];
+const INK = "#1b1512";
 
 export function Topps54Front({ player }: { player: Player }) {
-  const lastName = lastWord(player.name);
-  const firstName = firstWords(player.name);
+  const bg = BACKGROUNDS[Number(player.id) % BACKGROUNDS.length];
+  const red = bg === "#ef5a3c" || bg === "#f0812f" ? "#fff6d8" : "#c8202f";
+  const name = player.name.toUpperCase();
+  const team = player.mainTeam.toUpperCase();
+  const fade = (to: string) => `linear-gradient(${to}, ${bg}, ${bg}00)`;
 
   return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        background: BG,
-        padding: 22,
-        boxSizing: "border-box",
-        fontFamily: "serif",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          flex: 1,
-          flexDirection: "column",
-          background: BG,
-          border: `4px solid ${CREAM}`,
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        {/* Top: big stacked name, pennant on the right */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "20px 28px 10px",
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 48,
-                fontWeight: 900,
-                color: CREAM,
-                lineHeight: 0.95,
-                letterSpacing: -0.5,
-                textTransform: "uppercase",
-                fontFamily: "serif",
-              }}
-            >
-              {firstName}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 86,
-                fontWeight: 900,
-                color: CREAM,
-                lineHeight: 0.9,
-                letterSpacing: -2,
-                textTransform: "uppercase",
-                marginTop: 4,
-                fontFamily: "serif",
-              }}
-            >
-              {lastName}
-            </div>
-          </div>
+    <Box width="100%" height="100%" background="#fbf8ee" padding="26px 26px 26px">
+      <Box position="relative" width={748} height={1068} background={bg} overflow="hidden">
+        <Layer left={118} top={196}>
+          <Photo src={player.photoUrl} width={630} height={872} empty={bg} ink={INK} />
+        </Layer>
+        <Layer left={118} top={196} width={90} height={872} background={fade("to right")} />
+        <Layer left={118} top={196} width={630} height={70} background={fade("to bottom")} />
 
-          {/* Pennant flag with team name */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "flex-start",
-              background: PENNANT,
-              color: CREAM,
-              padding: "10px 18px 10px 14px",
-              fontSize: 18,
-              fontWeight: 800,
-              letterSpacing: 2,
-              textTransform: "uppercase",
-              border: `2px solid ${CREAM}`,
-              transform: "rotate(-4deg)",
-              maxWidth: 280,
-              fontFamily: "serif",
-            }}
-          >
-            {player.team || "TEAM"}
-          </div>
-        </div>
-
-        {/* Photo block — generous frame, cream border, clipped portrait */}
-        <div
-          style={{
-            display: "flex",
-            flex: 1,
-            flexDirection: "column",
-            margin: "0 28px",
-            background: CREAM,
-            border: `3px solid ${CREAM}`,
-            position: "relative",
-            overflow: "hidden",
-          }}
-        >
-          {player.photoUrl ? (
-            <img
-              src={player.photoUrl}
-              alt={player.name}
-              width={744}
-              height={820}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center top",
-                filter: "saturate(1.1) contrast(1.05)",
-              }}
+        {player.photoUrl && (
+          <Layer left={24} top={560} border={`4px solid ${INK}`} background="#fff">
+            <Photo
+              src={player.actionUrl ?? player.photoUrl}
+              width={196}
+              height={330}
+              objectPosition="center"
+              filter="grayscale(1) contrast(1.15)"
             />
-          ) : (
-            <div
-              style={{
-                display: "flex",
-                width: "100%",
-                height: "100%",
-                background: "#cbb88a",
-                alignItems: "center",
-                justifyContent: "center",
-                color: BG_DARK,
-                fontSize: 28,
-                letterSpacing: 6,
-                fontWeight: 800,
-              }}
-            >
-              NO PHOTO
-            </div>
-          )}
+          </Layer>
+        )}
 
-          {/* Position roundel — top-right of photo */}
-          <div
-            style={{
-              position: "absolute",
-              top: 14,
-              right: 14,
-              display: "flex",
-              width: 96,
-              height: 96,
-              borderRadius: 96,
-              background: CREAM,
-              border: `4px solid ${BG_DARK}`,
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 30,
-              fontWeight: 900,
-              color: BG_DARK,
-              fontFamily: "serif",
-            }}
-          >
-            {player.position || "—"}
-          </div>
+        <Layer left={28} top={26} width={520} flexDirection="column">
+          <Box fontFamily="Barlow" fontWeight={800} color={red} lineHeight={1} fontSize={fitText(name, 520, 92, WIDTH.barlowCaps)}>
+            {name}
+          </Box>
+          <Box marginTop={10} alignItems="baseline" fontFamily="Barlow" color={INK} fontSize={fitText(`${positionName(player.position)} ${team}`, 510, 42, WIDTH.barlowCaps)}>
+            <Box fontWeight={600} marginRight={12} transform="skewX(-10deg)">{positionName(player.position).toLowerCase()}</Box>
+            <Box fontWeight={800}>{team}</Box>
+          </Box>
+        </Layer>
+        <Layer right={20} top={18}>
+          <TeamLogo team={player.mainTeam} size={166} color={INK} />
+        </Layer>
 
-          {/* Faux signature ribbon along bottom of photo */}
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: 0,
-              display: "flex",
-              alignItems: "center",
-              padding: "10px 22px",
-              background: "rgba(244, 236, 210, 0.88)",
-              borderTop: `2px solid ${BG_DARK}`,
-              fontFamily: "cursive",
-              fontStyle: "italic",
-              fontSize: 28,
-              color: INK,
-            }}
-          >
-            {player.name}
-          </div>
-        </div>
-
-        {/* Bottom strip — career years */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px 28px 18px",
-            color: CREAM,
-            fontSize: 18,
-            letterSpacing: 4,
-            textTransform: "uppercase",
-            fontWeight: 700,
-            fontFamily: "serif",
-          }}
-        >
-          {player.years}
-        </div>
-      </div>
-    </div>
+        <Layer left={0} bottom={0} width={748} height={190} background="linear-gradient(to top, rgba(255,255,255,0.72), rgba(255,255,255,0))" />
+        <Signature name={player.name} width={640} size={128} left={60} bottom={40} />
+      </Box>
+    </Box>
   );
-}
-
-function firstWords(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length <= 1) return "";
-  return parts.slice(0, -1).join(" ");
-}
-
-function lastWord(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  return parts[parts.length - 1] || name;
 }

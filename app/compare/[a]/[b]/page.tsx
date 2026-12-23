@@ -5,7 +5,7 @@ import { FlipCard } from "@/app/card/[id]/FlipCard";
 import { ShareLinkButton } from "@/app/ShareLinkButton";
 import { comparePlayers } from "@/lib/cards/compare";
 import type { Player } from "@/lib/cards/types";
-import { DEFAULT_STYLE } from "@/lib/cards/templates/registry";
+import { DEFAULT_STYLE } from "@/lib/cards/templates/styles";
 import { getPlayer } from "@/lib/players/getPlayer";
 import { getAll } from "@/lib/players/searchIndex";
 

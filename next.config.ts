@@ -18,6 +18,8 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Card fonts are read from disk by name, which the build can't detect.
+  outputFileTracingIncludes: { "/api/card/*": ["./assets/fonts/*.ttf"] },
   async headers() {
     return [{ source: "/(.*)", headers: SECURITY_HEADERS }];
   },

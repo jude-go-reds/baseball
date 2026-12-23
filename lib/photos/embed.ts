@@ -7,7 +7,11 @@ const TIMEOUT_MS = 6000;
  * renderer leaves a blank hole when the download fails; doing it here lets
  * cards fall back to "no photo" instead.
  */
-export async function embedPhoto(url: string | null): Promise<string | null> {
+export async function embedPhoto(
+  url: string | null,
+  /** ETags of images that only mean "no photo". */
+  placeholders?: ReadonlySet<string>,
+): Promise<string | null> {
   if (!url) return null;
   try {
     const res = await fetch(url, {
@@ -17,6 +21,7 @@ export async function embedPhoto(url: string | null): Promise<string | null> {
     });
     const type = res.headers.get("content-type")?.split(";")[0] ?? "";
     if (!res.ok || !/^image\/(png|jpeg)$/.test(type)) return null;
+    if (placeholders?.has(res.headers.get("etag") ?? "")) return null;
     const bytes = Buffer.from(await res.arrayBuffer());
     return `data:${type};base64,${bytes.toString("base64")}`;
   } catch {
