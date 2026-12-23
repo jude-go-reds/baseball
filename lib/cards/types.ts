@@ -49,6 +49,8 @@ export type Player = {
   photoUrl: string | null;
   /** A wide game photo. Only loaded for card designs that show one. */
   actionUrl?: string | null;
+  /** The outline of the player in `photoUrl`, as an SVG path. */
+  cutout?: string | null;
   honors: Honors;
   hitting: HitterCareer | null;
   pitching: PitcherCareer | null;
