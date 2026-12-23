@@ -18,7 +18,7 @@ const BALL = `
 <circle cx="85" cy="85" r="81" fill="#fdfaf0" stroke="#17130f" stroke-width="5"/>
 <path d="M24 34 Q48 85 24 136 M146 34 Q122 85 146 136" fill="none" stroke="#c8202f" stroke-width="5" stroke-dasharray="9 6"/>`;
 
-export function Topps75Front({ player }: { player: Player }) {
+export function Topps75Front({ player, signature }: { player: Player; signature: boolean }) {
   const c = SCHEMES[Number(player.id) % SCHEMES.length];
   const team = (player.mainTeam ? teamNickname(player.mainTeam) : "Baseball").toUpperCase();
   const name = player.name.toUpperCase();
@@ -32,9 +32,11 @@ export function Topps75Front({ player }: { player: Player }) {
       </Layer>
       <Layer left={50} top={184} width={700} height={820} borderRadius={34} border="6px solid #fbf8ee" overflow="hidden">
         <Photo src={player.photoUrl} width={688} height={808} />
-        <Layer left={0} bottom={0} width={688} height={170} background="linear-gradient(to top, rgba(255,255,255,0.62), rgba(255,255,255,0))" />
+        {signature && (
+          <Layer left={0} bottom={0} width={688} height={170} background="linear-gradient(to top, rgba(255,255,255,0.62), rgba(255,255,255,0))" />
+        )}
       </Layer>
-      <Signature name={player.name} width={450} size={112} left={84} bottom={148} />
+      {signature && <Signature name={player.name} width={450} size={112} left={84} bottom={148} />}
       <Layer left={64} bottom={36} fontFamily="Barlow" fontWeight={800} color={c.name} lineHeight={1} fontSize={fitText(name, 480, 58, WIDTH.barlowCaps)}>
         {name}
       </Layer>

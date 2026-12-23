@@ -56,6 +56,18 @@ export function isSideways(style: Style): boolean {
   return SIDEWAYS.has(style);
 }
 
+/** Designs whose real cards came with a printed signature. */
+const SIGNED: ReadonlySet<Style> = new Set<Style>(["topps54", "topps56", "topps75"]);
+
+export function isSignedByDefault(style: Style): boolean {
+  return SIGNED.has(style);
+}
+
+/** Reads the `signature` part of a link. Null means it doesn't say. */
+export function parseSignature(raw: string | null | undefined): boolean | null {
+  return raw === "on" ? true : raw === "off" ? false : null;
+}
+
 /** All-Star designs are only for players who have been All-Stars. */
 export function canUseStyle(style: Style, isAllStar: boolean): boolean {
   return isAllStar || !ALL_STAR.includes(style);

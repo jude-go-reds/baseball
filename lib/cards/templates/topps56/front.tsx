@@ -24,7 +24,7 @@ ${Array.from({ length: 5 }, (_, i) => `<path d="M0 ${272 + i * 22} Q534 ${172 + 
 <g fill="#fff"><rect x="650" y="484" width="20" height="9"/><rect x="940" y="595" width="22" height="10"/><rect x="372" y="595" width="22" height="10"/></g>
 <path d="M660 735 L1068 566 M660 735 L252 566" stroke="#fff" stroke-width="5"/>`;
 
-export function Topps56Front({ player }: { player: Player }) {
+export function Topps56Front({ player, signature }: { player: Player; signature: boolean }) {
   const [top, bottom] = BOXES[Number(player.id) % BOXES.length];
   const onTop = top === "#f7d02c" ? "#17130f" : "#fff";
   const name = player.name.toUpperCase();
@@ -59,8 +59,10 @@ export function Topps56Front({ player }: { player: Player }) {
         <Layer right={26} bottom={24} width={128} height={128} borderRadius={64} background="#fff" border="4px solid #17130f" alignItems="center" justifyContent="center">
           <TeamLogo team={player.mainTeam} size={94} color="#17130f" />
         </Layer>
-        <Layer left={0} bottom={0} width={1068} height={170} background="linear-gradient(to top, rgba(255,255,255,0.7), rgba(255,255,255,0))" />
-        <Signature name={player.name} width={500} size={118} left={370} bottom={34} />
+        {signature && (
+          <Layer left={0} bottom={0} width={1068} height={170} background="linear-gradient(to top, rgba(255,255,255,0.7), rgba(255,255,255,0))" />
+        )}
+        {signature && <Signature name={player.name} width={500} size={118} left={370} bottom={34} />}
       </Box>
     </Box>
   );

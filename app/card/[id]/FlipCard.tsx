@@ -6,6 +6,8 @@ type Props = {
   playerId: string;
   playerName: string;
   style: string;
+  /** Whether it's signed. Leave out for the design's usual look. */
+  signature?: boolean;
   /** CSS width of the card; the height follows. */
   width?: string;
   /** The design is wider than it is tall. */
@@ -24,11 +26,13 @@ export function FlipCard({
   playerId,
   playerName,
   style,
+  signature,
   width,
   sideways = false,
 }: Props) {
   const [flipped, setFlipped] = useState(false);
   const q = `?style=${style}`;
+  const signed = signature === undefined ? "" : `&signature=${signature ? "on" : "off"}`;
 
   return (
     <div
@@ -55,7 +59,7 @@ export function FlipCard({
         }}
       >
         <Face
-          src={`/api/card/${playerId}${q}&side=front`}
+          src={`/api/card/${playerId}${q}&side=front${signed}`}
           alt={`${playerName} front`}
         />
         <Face

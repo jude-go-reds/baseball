@@ -35,25 +35,27 @@ import { StarClassicFront } from "./starclassic/front";
 import { StarClassicBack } from "./starclassic/back";
 import { StarLeagueFront } from "./starleague/front";
 import { StarLeagueBack } from "./starleague/back";
-import type { Style } from "./styles";
+import { AddedSignature } from "./signed";
+import { type Style, isSignedByDefault } from "./styles";
 
 export * from "./styles";
 
-type Renderer = (props: { player: Player }) => ReactElement;
+// `signature` only matters to fronts that draw their own.
+type Renderer = (props: { player: Player; signature: boolean }) => ReactElement;
 
 type Template = {
   front: Renderer;
   back: Renderer;
-  /** Fonts to load. None means the renderer's built-in one. */
-  fonts?: readonly FontFamily[];
+  /** Fonts to load. The first is used where a design doesn't name one. */
+  fonts: readonly FontFamily[];
   /** The front shows a game photo. */
   action?: boolean;
 };
 
 const TEMPLATES: Record<Style, Template> = {
-  modern: { front: ModernFront, back: ModernBack },
-  vintage: { front: VintageFront, back: VintageBack },
-  minimalist: { front: MinimalistFront, back: MinimalistBack },
+  modern: { front: ModernFront, back: ModernBack, fonts: ["Geist"] },
+  vintage: { front: VintageFront, back: VintageBack, fonts: ["Geist"] },
+  minimalist: { front: MinimalistFront, back: MinimalistBack, fonts: ["Geist"] },
   topps54: { front: Topps54Front, back: Topps54Back, fonts: ["Barlow", "Signature", "Script"], action: true },
   topps56: { front: Topps56Front, back: Topps56Back, fonts: ["Barlow", "Signature", "Script"], action: true },
   topps58: { front: Topps58Front, back: Topps58Back, fonts: ["Barlow", "OldStandard", "Script"] },
@@ -74,14 +76,28 @@ export function getTemplate(style: Style): Template {
   return TEMPLATES[style];
 }
 
+export function cardFonts(style: Style, signature: boolean): FontFamily[] {
+  const { fonts } = TEMPLATES[style];
+  return [...new Set<FontFamily>([...fonts, ...(signature ? (["Signature"] as const) : [])])];
+}
+
 export function renderCard(
   style: Style,
   side: "front" | "back",
   player: Player,
+  signature: boolean,
 ): ReactElement {
-  const { front, back } = TEMPLATES[style];
-  const Cmp = side === "back" ? back : front;
-  return <Cmp player={player} />;
+  const { front: Front, back: Back } = TEMPLATES[style];
+  if (side === "back") return <Back player={player} signature={false} />;
+  if (!signature || isSignedByDefault(style)) {
+    return <Front player={player} signature={signature} />;
+  }
+  return (
+    <div style={{ display: "flex", position: "relative", width: "100%", height: "100%" }}>
+      <Front player={player} signature />
+      <AddedSignature style={style} player={player} />
+    </div>
+  );
 }
 
 export function cardSize(sideways: boolean): { width: number; height: number } {
