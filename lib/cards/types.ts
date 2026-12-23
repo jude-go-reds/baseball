@@ -32,15 +32,23 @@ export type Honors = {
   silverSlugger: number;
   cyYoung: number;
   hofYear: number | null;
+  /** Oldest first, each season once. Some seasons had two All-Star Games. */
+  allStarYears: string[];
+  /** The league they were an All-Star in most often. */
+  allStarLeague: "AL" | "NL" | null;
 };
 
 export type Player = {
   id: string;
   name: string;
   team: string;
+  /** Full name of their current team, or the one they played most for. */
+  mainTeam: string;
   position: string;
   years: string;
   photoUrl: string | null;
+  /** A wide game photo. Only loaded for card designs that show one. */
+  actionUrl?: string | null;
   honors: Honors;
   hitting: HitterCareer | null;
   pitching: PitcherCareer | null;

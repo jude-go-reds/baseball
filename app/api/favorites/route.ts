@@ -1,6 +1,6 @@
 import { auth, clerkClient, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { STYLES, type Style } from "@/lib/cards/templates/registry";
+import { STYLES, type Style } from "@/lib/cards/templates/styles";
 
 const MAX_PLAYERS = 500;
 const MAX_TEAMS = 50;

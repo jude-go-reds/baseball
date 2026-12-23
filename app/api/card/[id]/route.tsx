@@ -1,7 +1,14 @@
 import { ImageResponse } from "next/og";
-import { CARD_HEIGHT, CARD_WIDTH, type CardSide } from "@/lib/cards/types";
-import { parseStyle, renderCard } from "@/lib/cards/templates/registry";
-import { embedPhoto } from "@/lib/photos/embed";
+import type { CardSide } from "@/lib/cards/types";
+import {
+  cardSize,
+  getTemplate,
+  isSideways,
+  parseStyle,
+  renderCard,
+} from "@/lib/cards/templates/registry";
+import { loadFonts } from "@/lib/cards/fonts";
+import { loadCardPhotos } from "@/lib/photos/cardPhotos";
 import { getPlayer } from "@/lib/players/getPlayer";
 
 function parseSide(value: string | null): CardSide {
@@ -21,18 +28,29 @@ export async function GET(
 
   const url = new URL(request.url);
   const side = parseSide(url.searchParams.get("side"));
-  const style = parseStyle(url.searchParams.get("style"));
+  const style = parseStyle(url.searchParams.get("style"), player.honors.allStar > 0);
+  const { fonts, action = false } = getTemplate(style);
 
-  const photoUrl = side === "front" ? await embedPhoto(player.photoUrl) : null;
-  // The photo may only be missing because its host was busy, so check again
-  // soon. Backs don't show one.
-  const maxAge = side === "front" && !photoUrl ? 3600 : 604800;
+  const [photos, fontData] = await Promise.all([
+    side === "front"
+      ? loadCardPhotos(player.id, player.photoUrl, action)
+      : { photoUrl: null, actionUrl: null },
+    fonts ? loadFonts(fonts) : undefined,
+  ]);
+  // Backs don't show a photo. On fronts, a missing one may turn up later, and
+  // one that failed to download should be tried again right away.
+  let cache = "s-maxage=604800, stale-while-revalidate=2592000";
+  if (side === "front" && !photos.photoUrl) {
+    cache = player.photoUrl
+      ? "s-maxage=60"
+      : "s-maxage=3600, stale-while-revalidate=2592000";
+  }
 
-  return new ImageResponse(renderCard(style, side, { ...player, photoUrl }), {
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
+  return new ImageResponse(renderCard(style, side, { ...player, ...photos }), {
+    ...cardSize(isSideways(style)),
+    ...(fontData && { fonts: fontData }),
     headers: {
-      "Cache-Control": `public, s-maxage=${maxAge}, stale-while-revalidate=2592000`,
+      "Cache-Control": `public, ${cache}`,
       // Netlify's CDN keys by path only by default — without this header,
       // ?side=front and ?side=back collide on the same cache entry.
       "Netlify-Vary": "query=side|style",

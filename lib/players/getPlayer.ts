@@ -33,7 +33,10 @@ function summarizeHonors(awards: MlbAward[] | undefined): Honors {
     silverSlugger: 0,
     cyYoung: 0,
     hofYear: null,
+    allStarYears: [],
+    allStarLeague: null,
   };
+  const allStar: MlbAward[] = [];
   for (const a of awards ?? []) {
     if (HOF_AWARDS.has(a.id)) {
       const year = parseInt(a.season, 10);
@@ -41,9 +44,20 @@ function summarizeHonors(awards: MlbAward[] | undefined): Honors {
     } else if (WS_AWARDS.has(a.id)) h.worldSeries++;
     else if (MVP_AWARDS.has(a.id)) h.mvp++;
     else if (CY_AWARDS.has(a.id)) h.cyYoung++;
-    else if (AS_AWARDS.has(a.id)) h.allStar++;
+    else if (AS_AWARDS.has(a.id)) allStar.push(a);
     else if (GG_AWARDS.has(a.id)) h.goldGlove++;
     else if (SS_AWARDS.has(a.id)) h.silverSlugger++;
+  }
+  allStar.sort((a, b) => a.season.localeCompare(b.season));
+  h.allStar = allStar.length;
+  h.allStarYears = [...new Set(allStar.map((a) => a.season))];
+  const latest = allStar.at(-1);
+  if (latest) {
+    const al = allStar.filter((a) => a.id === "ALAS").length;
+    const nl = allStar.length - al;
+    // An even split goes to the league of their latest selection.
+    const american = al === nl ? latest.id === "ALAS" : al > nl;
+    h.allStarLeague = american ? "AL" : "NL";
   }
   return h;
 }
@@ -161,6 +175,40 @@ function uniqueTeamsFromSplits(
   return ordered;
 }
 
+/**
+ * The team that best stands for a player: the latest one while they're still
+ * playing, since that's what their photo shows, or the one they played the
+ * most games for.
+ */
+function findMainTeam(
+  active: boolean,
+  ...sources: Array<MlbStatsResponse<unknown> | null>
+): string {
+  const games = new Map<string, Map<string, number>>();
+  for (const r of sources) {
+    for (const split of r?.stats?.[0]?.splits ?? []) {
+      const name = split.team?.name;
+      if (!name) continue;
+      const played = Number((split.stat as { gamesPlayed?: number }).gamesPlayed ?? 0);
+      const seasons = games.get(name) ?? new Map<string, number>();
+      // Pitchers appear in both the hitting and pitching lists.
+      const season = split.season ?? "";
+      seasons.set(season, Math.max(seasons.get(season) ?? 0, played));
+      games.set(name, seasons);
+    }
+  }
+  let best = "";
+  let most = -1;
+  for (const [name, seasons] of games) {
+    // Seasons list teams in order, so on a tie the later one is current.
+    const total = active
+      ? Math.max(...[...seasons.keys()].map(Number))
+      : [...seasons.values()].reduce((a, b) => a + b, 0);
+    if (active ? total >= most : total > most) [best, most] = [name, total];
+  }
+  return best;
+}
+
 function yearsLabel(
   debut: string | undefined,
   last: string | undefined,
@@ -216,6 +264,7 @@ export async function getPlayer(id: string): Promise<Player | null> {
     id: String(p.id),
     name: p.fullName,
     team: teams.join(" / "),
+    mainTeam: findMainTeam(Boolean(p.active), ybyHitting, ybyPitching),
     position: p.primaryPosition?.abbreviation ?? "",
     years: yearsLabel(p.mlbDebutDate, p.lastPlayedDate, Boolean(p.active)),
     photoUrl: photo,

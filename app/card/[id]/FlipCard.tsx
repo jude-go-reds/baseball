@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 type Props = {
   playerId: string;
@@ -8,13 +8,24 @@ type Props = {
   style: string;
   /** CSS width of the card; the height follows. */
   width?: string;
+  /** The design is wider than it is tall. */
+  sideways?: boolean;
 };
+
+/** The size a card takes up on its page. */
+export function cardFrame(sideways: boolean, width?: string): CSSProperties {
+  return {
+    width: width ?? (sideways ? "min(92vw, 560px)" : "min(90vw, 400px)"),
+    aspectRatio: sideways ? "1120 / 800" : "800 / 1120",
+  };
+}
 
 export function FlipCard({
   playerId,
   playerName,
   style,
-  width = "min(90vw, 400px)",
+  width,
+  sideways = false,
 }: Props) {
   const [flipped, setFlipped] = useState(false);
   const q = `?style=${style}`;
@@ -23,8 +34,7 @@ export function FlipCard({
     <div
       style={{
         perspective: "1500px",
-        width,
-        aspectRatio: "800 / 1120",
+        ...cardFrame(sideways, width),
       }}
     >
       <button
@@ -77,8 +87,6 @@ function Face({ src, alt, back = false }: { src: string; alt: string; back?: boo
       <img
         src={src}
         alt={alt}
-        width={400}
-        height={560}
         style={{ width: "100%", height: "100%", display: "block" }}
         draggable={false}
       />

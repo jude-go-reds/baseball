@@ -7,7 +7,7 @@ import {
   subscribeFavorites,
   toggleFavorite,
 } from "@/lib/favorites";
-import type { Style } from "@/lib/cards/templates/registry";
+import type { Style } from "@/lib/cards/templates/styles";
 import { useIsMounted } from "@/lib/hooks/useIsMounted";
 
 export function FavoriteButton({ id, style }: { id: string; style: Style }) {
