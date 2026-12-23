@@ -17,6 +17,7 @@ import {
 } from "@/lib/favorites";
 import type { Style } from "@/lib/cards/templates/registry";
 import { clearCollections, refetchCollections } from "@/lib/collections";
+import { clearRecentPlayers } from "@/lib/recentPlayers";
 import { clearLineups, refetchLineups } from "@/lib/lineups";
 
 const SYNC_DEBOUNCE_MS = 400;
@@ -105,6 +106,7 @@ export function FavoritesSyncProvider({ children }: { children: React.ReactNode 
       if (wasSignedIn.current) {
         clearFavorites();
         clearFavoriteTeams();
+        clearRecentPlayers();
         clearCollections();
         clearLineups();
       }

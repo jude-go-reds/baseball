@@ -8,6 +8,8 @@ import {
 } from "@/lib/hooks/usePlayerIndex";
 import { type Slot, SLOT_LABEL, slotAccepts } from "@/lib/lineups/positions";
 import { mlbPhotoUrl } from "@/lib/photos/mlb";
+import { usePreferences } from "@/lib/hooks/usePreferences";
+import { rankPlayers } from "@/lib/search/rank";
 
 type Props = {
   slot: Slot;
@@ -100,6 +102,7 @@ export function SlotPicker({
   onClose,
 }: Props) {
   const { byId } = usePlayerIndex(true);
+  const prefs = usePreferences();
   const [f, setF] = useState<Filters>(EMPTY_FILTERS);
   const [statsOpen, setStatsOpen] = useState(false);
   const [awardsOpen, setAwardsOpen] = useState(false);
@@ -182,7 +185,7 @@ export function SlotPicker({
     if (!eligible) return null;
     const base =
       f.name.trim() && fuse
-        ? fuse.search(f.name.trim(), { limit: 500 }).map((r) => r.item)
+        ? fuse.search(f.name.trim()).map((r) => r.item)
         : eligible;
     return base.filter((e) => {
       if (f.team && !e.teams.includes(f.team)) return false;
@@ -216,13 +219,13 @@ export function SlotPicker({
     const statKey = pickStatSortKey(f);
     const awardKey = pickAwardSortKey(f);
     const key = statKey ?? awardKey;
-    if (!key) return filtered;
+    if (!key) return rankPlayers(filtered, f.name, prefs);
     return [...filtered].sort((a, b) => {
       const av = (a[key] as number | undefined) ?? -Infinity;
       const bv = (b[key] as number | undefined) ?? -Infinity;
       return bv - av;
     });
-  }, [filtered, f]);
+  }, [filtered, f, prefs]);
 
   const visible = sorted ? sorted.slice(0, RESULT_LIMIT) : null;
 

@@ -7,6 +7,7 @@ import {
   parseStyle,
 } from "@/lib/cards/templates/registry";
 import { FlipCard } from "./FlipCard";
+import { RecordView } from "./RecordView";
 import { FavoriteButton } from "./FavoriteButton";
 import { AddToCollection } from "./AddToCollection";
 
@@ -15,7 +16,7 @@ export default async function CardPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ style?: string }>;
+  searchParams: Promise<{ style?: string; surprise?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -26,6 +27,8 @@ export default async function CardPage({
 
   return (
     <main className="flex flex-1 flex-col items-center gap-6 p-4 sm:p-8">
+      {/* "Surprise me" visits don't say anything about what someone likes. */}
+      {!sp.surprise && <RecordView playerId={player.id} />}
       <div className="flex items-center gap-3 text-sm">
         <Link href="/" className="text-blue-600 hover:underline dark:text-blue-400">
           &larr; Home
