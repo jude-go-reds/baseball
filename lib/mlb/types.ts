@@ -7,6 +7,7 @@ export type MlbPersonResponse = {
     fullName: string;
     nameSlug?: string;
     active: boolean;
+    birthDate?: string;
     primaryPosition?: { abbreviation?: string; code?: string };
     mlbDebutDate?: string;
     lastPlayedDate?: string;

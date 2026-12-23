@@ -62,7 +62,7 @@ export function MinimalistFront({ player }: { player: Player }) {
               alt={player.name}
               width={480}
               height={480}
-              style={{ width: "100%", height: "100%", objectFit: "cover", filter: "grayscale(1)" }}
+              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", filter: "grayscale(1)" }}
             />
           ) : (
             <div style={{ display: "flex", color: MUTED, fontSize: 14, letterSpacing: 4 }}>
