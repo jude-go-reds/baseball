@@ -140,11 +140,17 @@ test.describe("statcards production smoke", () => {
     });
   });
 
-  test("card of the day renders and opens the player's page", async ({
+  test("card of the day is a Reds player and opens their page", async ({
     page,
   }) => {
     await page.goto("/");
-    const link = page.locator("section", { hasText: "Card of the day" }).getByRole("link");
+    const link = page.locator("section", { hasText: "Reds card of the day" }).getByRole("link");
+    const id = (await link.getAttribute("href"))?.split("/").pop();
+    const players: Array<{ id: string; teams: string[] }> = await (
+      await page.request.get("/players.json")
+    ).json();
+    expect(players.find((p) => p.id === id)?.teams).toContain("CIN");
+
     const img = link.locator("img");
     await expect
       .poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
