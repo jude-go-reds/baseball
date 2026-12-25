@@ -125,7 +125,8 @@ export function FavoritesSyncProvider({ children }: { children: React.ReactNode 
       const localTeams = getFavoriteTeams();
       const localStyles = getFavoriteStyles();
       const mergedPlayers = uniq(remote.players, localPlayers);
-      const mergedTeams = uniq(remote.teams, localTeams);
+      // One team: this browser's if it has one, or else the account's.
+      const mergedTeams = uniq(remote.teams, localTeams).slice(-1);
       // Local edits win on style conflicts — they reflect the user's most
       // recent visit to a card page on this device.
       const mergedStyles: PlayerStyles = {
@@ -146,7 +147,7 @@ export function FavoritesSyncProvider({ children }: { children: React.ReactNode 
       const stylesChanged = !sameStyles(mergedStyles, remote.playerStyles);
       const initialMergeChangedRemote =
         mergedPlayers.length !== remote.players.length ||
-        mergedTeams.length !== remote.teams.length ||
+        mergedTeams.join() !== remote.teams.join() ||
         stylesChanged;
       if (initialMergeChangedRemote) {
         void pushRemote({

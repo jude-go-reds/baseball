@@ -83,15 +83,10 @@ export function LibraryList() {
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">
-          My Teams{" "}
-          <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
-            ({favTeams.length})
-          </span>
-        </h2>
+        <h2 className="text-lg font-semibold">My Team</h2>
         {favTeams.length === 0 ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            No favorite teams yet.{" "}
+            No favorite team yet.{" "}
             <Link href="/browse" className="underline">
               Browse
             </Link>{" "}
@@ -100,10 +95,7 @@ export function LibraryList() {
           </p>
         ) : (
           <ul className="flex flex-wrap gap-2">
-            {favTeams
-              .slice()
-              .reverse()
-              .map((t) => (
+            {favTeams.map((t) => (
                 <li key={t} className="flex items-center gap-1">
                   <Link
                     href={`/browse/team/${t}`}
@@ -114,7 +106,7 @@ export function LibraryList() {
                   <button
                     type="button"
                     onClick={() => toggleFavoriteTeam(t)}
-                    aria-label={`Remove ${t} from favorite teams`}
+                    aria-label={`Remove ${t} as favorite team`}
                     className="rounded-r-md border border-gray-300 px-2 py-1.5 text-rose-600 hover:bg-rose-50 dark:border-gray-700 dark:text-rose-300 dark:hover:bg-rose-950"
                   >
                     ♥
