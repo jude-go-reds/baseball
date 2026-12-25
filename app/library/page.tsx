@@ -17,7 +17,7 @@ export default function LibraryPage() {
       <header className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold">Library</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Players and teams you&apos;ve favorited. Synced to your account.
+          Players and a team you&apos;ve favorited. Synced to your account.
         </p>
       </header>
 

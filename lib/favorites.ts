@@ -1,4 +1,4 @@
-// Browser-local favorites for both players and teams. Backed by
+// Browser-local favorites: any number of players, and one team. Backed by
 // localStorage, exposed through useSyncExternalStore-friendly getters.
 // Two independent stores share the same factory so the API stays uniform.
 //
@@ -40,7 +40,9 @@ function isSafeKey(k: string): boolean {
   return k !== "__proto__" && k !== "constructor" && k !== "prototype";
 }
 
-function createStore(key: string): Store {
+/** With `max`, only the newest that many are kept; adding drops the oldest. */
+function createStore(key: string, max?: number): Store {
+  const newest = (ids: string[]) => (max === undefined ? ids : ids.slice(-max));
   let cached: string[] = [];
   let cachedRaw = "\x00";
   let remoteSync: RemoteWriter | null = null;
@@ -53,7 +55,7 @@ function createStore(key: string): Store {
     try {
       const parsed = raw ? JSON.parse(raw) : [];
       cached = Array.isArray(parsed)
-        ? parsed.filter((x) => typeof x === "string")
+        ? newest(parsed.filter((x) => typeof x === "string"))
         : [];
     } catch {
       cached = [];
@@ -98,7 +100,7 @@ function createStore(key: string): Store {
   }
 
   function toggle(id: string): boolean {
-    const current = readNow().slice();
+    let current = readNow().slice();
     const idx = current.indexOf(id);
     let nowFav: boolean;
     if (idx >= 0) {
@@ -106,6 +108,7 @@ function createStore(key: string): Store {
       nowFav = false;
     } else {
       current.push(id);
+      current = newest(current);
       nowFav = true;
     }
     const raw = JSON.stringify(current);
@@ -118,7 +121,7 @@ function createStore(key: string): Store {
   }
 
   function setAll(ids: string[]) {
-    const next = ids.filter((x) => typeof x === "string");
+    const next = newest(ids.filter((x) => typeof x === "string"));
     const raw = JSON.stringify(next);
     cached = next;
     cachedRaw = raw;
@@ -151,7 +154,8 @@ function createStore(key: string): Store {
 }
 
 const players = createStore("baseball-cards.favorites");
-const teams = createStore("baseball-cards.favoriteTeams");
+// One favorite team. It stays a list so older saved lists still load.
+const teams = createStore("baseball-cards.favoriteTeams", 1);
 
 // Per-player captured style, persisted alongside the favorites set.
 // Recorded when the user toggles a favorite ON; removed when toggled OFF.

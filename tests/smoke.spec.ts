@@ -222,6 +222,21 @@ test.describe("statcards production smoke", () => {
     await expect(firstResult).toContainText("Elmer Smith");
   });
 
+  test("favoriting a second team replaces the first", async ({ page }) => {
+    const button = page.getByRole("button", { name: /favorite team/i });
+    await page.goto("/browse/team/CIN");
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/browse/team/CHC");
+    await expect(button).toHaveText(/Make my favorite team/);
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/browse/team/CIN");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+  });
+
   test("browse page links to eras and HOF, which lists players", async ({
     page,
   }) => {

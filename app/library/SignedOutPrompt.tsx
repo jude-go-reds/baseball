@@ -9,7 +9,7 @@ export function SignedOutPrompt() {
         Library is a sign-in feature.
       </p>
       <p className="text-xs text-gray-500 dark:text-gray-400">
-        Sign in to favorite players and teams and have them follow you across
+        Sign in to favorite players and a team and have them follow you across
         devices.
       </p>
       <div className="self-center">

@@ -30,7 +30,11 @@ export function TeamFavoriteButton({ team }: { team: string }) {
           : "border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-900"
       }`}
     >
-      {fav ? "♥ Favorited" : "♡ Favorite team"}
+      {fav
+        ? "♥ Favorite team"
+        : mounted && favs.length > 0
+          ? "♡ Make my favorite team"
+          : "♡ Favorite team"}
     </button>
   );
 }

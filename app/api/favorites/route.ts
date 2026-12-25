@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { STYLES, type Style } from "@/lib/cards/templates/styles";
 
 const MAX_PLAYERS = 500;
-const MAX_TEAMS = 50;
+// One favorite team. Accounts saved with more keep their newest, the last.
+const MAX_TEAMS = 1;
 const STYLE_SET = new Set<string>(STYLES);
 
 type PlayerStyles = Record<string, Style>;
@@ -41,7 +42,7 @@ function readFromUser(privateMetadata: Record<string, unknown> | undefined): Fav
     ? fav.players.filter((x): x is string => typeof x === "string").slice(0, MAX_PLAYERS)
     : [];
   const teams = Array.isArray(fav.teams)
-    ? fav.teams.filter((x): x is string => typeof x === "string").slice(0, MAX_TEAMS)
+    ? fav.teams.filter((x): x is string => typeof x === "string").slice(-MAX_TEAMS)
     : [];
   const playerStyles = sanitizeStyles(fav.playerStyles, new Set(players));
   return { players, teams, playerStyles };
@@ -74,7 +75,7 @@ export async function PUT(req: Request) {
     ? incoming.players.filter((x): x is string => typeof x === "string").slice(0, MAX_PLAYERS)
     : [];
   const teams = Array.isArray(incoming?.teams)
-    ? incoming.teams.filter((x): x is string => typeof x === "string").slice(0, MAX_TEAMS)
+    ? incoming.teams.filter((x): x is string => typeof x === "string").slice(-MAX_TEAMS)
     : [];
   const playerStyles = sanitizeStyles(incoming?.playerStyles, new Set(players));
 
