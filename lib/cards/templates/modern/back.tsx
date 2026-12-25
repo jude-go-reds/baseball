@@ -6,6 +6,7 @@ import {
   buildPitchingTiles,
 } from "../../types";
 import { primaryTeamLogoUrl } from "@/lib/teams/logos";
+import { RankBadge } from "../shared";
 
 const GOLD = "#c9a227";
 const DARK_GREEN = "#0b3d2e";
@@ -16,10 +17,10 @@ const INK = "#0b1d17";
 export function ModernBack({ player }: { player: Player }) {
   const sections: Array<{ title: string; tiles: StatTile[] }> = [];
   if (player.hitting) {
-    sections.push({ title: "Career Batting", tiles: buildHittingTiles(player.hitting) });
+    sections.push({ title: "Career Batting", tiles: buildHittingTiles(player.hitting, player.ranks?.hitting) });
   }
   if (player.pitching) {
-    sections.push({ title: "Career Pitching", tiles: buildPitchingTiles(player.pitching) });
+    sections.push({ title: "Career Pitching", tiles: buildPitchingTiles(player.pitching, player.ranks?.pitching) });
   }
   const awards = buildAwardTiles(player.honors);
 
@@ -230,7 +231,7 @@ function StatSection({
           marginTop: 10,
         }}
       >
-        {tiles.map(({ label, value }) => (
+        {tiles.map(({ label, value, rank }) => (
           <div
             key={label}
             style={{
@@ -241,16 +242,21 @@ function StatSection({
               boxSizing: "border-box",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                fontSize: 14,
-                color: "#5a6e64",
-                fontWeight: 700,
-                letterSpacing: 1,
-              }}
-            >
-              {label}
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 14,
+                  color: "#5a6e64",
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                }}
+              >
+                {label}
+              </div>
+              {rank && (
+                <RankBadge rank={rank} size={12} background={GOLD} color={DEEP} marginLeft={8} />
+              )}
             </div>
             <div
               style={{

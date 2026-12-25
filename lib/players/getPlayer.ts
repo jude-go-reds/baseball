@@ -8,6 +8,7 @@ import {
 } from "@/lib/mlb/client";
 import { resolvePhoto } from "@/lib/photos";
 import { getHistorical } from "@/lib/historical";
+import { getRanks } from "./leaders";
 import type { MlbAward, MlbStatsResponse } from "@/lib/mlb/types";
 import type {
   HitterCareer,
@@ -271,5 +272,6 @@ export async function getPlayer(id: string): Promise<Player | null> {
     honors: summarizeHonors(awards.awards),
     hitting: hittingCareer,
     pitching: pitchingCareer,
+    ranks: getRanks(String(p.id)),
   };
 }

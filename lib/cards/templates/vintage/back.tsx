@@ -6,6 +6,7 @@ import {
   buildPitchingTiles,
 } from "../../types";
 import { primaryTeamLogoUrl } from "@/lib/teams/logos";
+import { RankBadge } from "../shared";
 
 const SEPIA_BG = "#e9d9b3";
 const SEPIA_DARK = "#b48a45";
@@ -15,8 +16,8 @@ const BAND = "#a32420";
 
 export function VintageBack({ player }: { player: Player }) {
   const sections: Array<{ title: string; tiles: StatTile[] }> = [];
-  if (player.hitting) sections.push({ title: "Batting", tiles: buildHittingTiles(player.hitting) });
-  if (player.pitching) sections.push({ title: "Pitching", tiles: buildPitchingTiles(player.pitching) });
+  if (player.hitting) sections.push({ title: "Batting", tiles: buildHittingTiles(player.hitting, player.ranks?.hitting) });
+  if (player.pitching) sections.push({ title: "Pitching", tiles: buildPitchingTiles(player.pitching, player.ranks?.pitching) });
   const awards = buildAwardTiles(player.honors);
   const logo = primaryTeamLogoUrl(player.team);
 
@@ -140,8 +141,14 @@ export function VintageBack({ player }: { player: Player }) {
                       borderBottom: `1px dashed ${SEPIA_DARK}`,
                     }}
                   >
-                    <div style={{ display: "flex", fontSize: 14, fontStyle: "italic", color: INK, opacity: 0.7 }}>
-                      {t.label}
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      <div style={{ display: "flex", fontSize: 14, fontStyle: "italic", color: INK, opacity: 0.7 }}>
+                        {t.label}
+                      </div>
+                      {/* No room for the words here. */}
+                      {t.rank && (
+                        <RankBadge rank={t.rank} size={12} short background={BAND} color={PAPER} marginLeft={6} />
+                      )}
                     </div>
                     <div style={{ display: "flex", fontSize: 22, fontWeight: 900, color: INK }}>
                       {t.value}

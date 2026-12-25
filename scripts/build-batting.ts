@@ -12,8 +12,12 @@ import { join } from "node:path";
 const BASE = "https://statsapi.mlb.com/api/v1";
 const PAGE_SIZE = 1000;
 
-type Career = {
+export type Career = {
   avg?: string;
+  /** Kept for the all-time leaders; not written to the search index. */
+  obp?: string;
+  slg?: string;
+  ops?: string;
   hits?: number;
   homeRuns?: number;
   rbi?: number;
@@ -43,7 +47,7 @@ async function fetchPage(offset: number): Promise<ApiSplit[]> {
   return data.stats?.[0]?.splits ?? [];
 }
 
-async function fetchAll(): Promise<Map<string, Career>> {
+export async function fetchAll(): Promise<Map<string, Career>> {
   const out = new Map<string, Career>();
   let offset = 0;
   while (true) {
@@ -59,6 +63,10 @@ async function fetchAll(): Promise<Map<string, Career>> {
       const career: Career = {};
       const avg = stat.avg;
       if (typeof avg === "string" && avg.length > 0) career.avg = avg;
+      for (const rate of ["obp", "slg", "ops"] as const) {
+        const value = stat[rate];
+        if (typeof value === "string" && value.length > 0) career[rate] = value;
+      }
       const hits = numField(stat.hits);
       if (hits !== undefined) career.hits = hits;
       const hr = numField(stat.homeRuns);

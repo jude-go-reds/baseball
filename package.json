@@ -10,13 +10,14 @@
     "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "build:players": "npm run build:index && npm run build:awards && npm run build:batting && npm run build:pitching && npm run build:birthdays",
+    "build:players": "npm run build:index && npm run build:awards && npm run build:batting && npm run build:pitching && npm run build:birthdays && npm run build:leaders",
     "build:index": "tsx scripts/build-search-index.ts",
     "build:historical": "tsx scripts/import-historical.ts",
     "build:awards": "tsx scripts/build-awards-counts.ts",
     "build:batting": "tsx scripts/build-batting.ts",
     "build:pitching": "tsx scripts/build-pitching.ts",
-    "build:birthdays": "tsx scripts/build-birthdays.ts"
+    "build:birthdays": "tsx scripts/build-birthdays.ts",
+    "build:leaders": "tsx scripts/build-leaders.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.3.2",
