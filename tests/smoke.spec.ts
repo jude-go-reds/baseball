@@ -122,6 +122,15 @@ test.describe("statcards production smoke", () => {
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1120, 800]);
   });
 
+  test("card backs with all-time ranks render", async ({ request }) => {
+    // Ruth ranks in the top ten for batting and has pitching stats too.
+    for (const style of ["modern", "vintage", "minimalist", "topps56", "topps87"]) {
+      const res = await request.get(`/api/card/${RUTH_ID}?style=${style}&side=back`);
+      expect(res.status(), style).toBe(200);
+      expect(res.headers()["content-type"]).toContain("image/png");
+    }
+  });
+
   test("Surprise me opens a random player's card", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Surprise me" }).click();

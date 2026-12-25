@@ -232,6 +232,34 @@ export function TeamLogo({ team, size, color, ...style }: CSSProperties & {
 
 // Backs --------------------------------------------------------------------
 
+/** Marks a career stat that ranks in the all-time top ten. */
+export function RankBadge({ rank, size, short, background, color, ...style }: CSSProperties & {
+  rank: number;
+  size: number;
+  /** Just the number, for tight spots. */
+  short?: boolean;
+  background: string;
+  color: string;
+}) {
+  return (
+    <Box
+      alignItems="center"
+      background={background}
+      color={color}
+      fontSize={size}
+      fontWeight={800}
+      lineHeight={1}
+      letterSpacing={short ? 0 : 1}
+      whiteSpace="nowrap"
+      padding={`${Math.round(size * 0.22)}px ${Math.round(size * 0.45)}px`}
+      borderRadius={size}
+      {...style}
+    >
+      {short ? `#${rank}` : `#${rank} ALL-TIME`}
+    </Box>
+  );
+}
+
 export type BackTheme = {
   /** Card edge, panel, text, and two accents with the text color on the first. */
   edge: string;
@@ -253,9 +281,9 @@ export function makeBack(theme: BackTheme) {
   return function CardBack({ player }: { player: Player }) {
     const sections: Array<{ title: string; tiles: StatTile[] }> = [];
     if (player.hitting)
-      sections.push({ title: "Career batting", tiles: buildHittingTiles(player.hitting) });
+      sections.push({ title: "Career batting", tiles: buildHittingTiles(player.hitting, player.ranks?.hitting) });
     if (player.pitching)
-      sections.push({ title: "Career pitching", tiles: buildPitchingTiles(player.pitching) });
+      sections.push({ title: "Career pitching", tiles: buildPitchingTiles(player.pitching, player.ranks?.pitching) });
     const awards = buildAwardTiles(player.honors);
     const years = theme.allStarYears ? player.honors.allStarYears : [];
     const { heading } = theme;
@@ -306,7 +334,12 @@ export function makeBack(theme: BackTheme) {
                       padding={big ? "12px 0" : "5px 0"}
                     >
                       <Box fontSize={big ? 62 : 46} fontWeight={800} lineHeight={1}>{t.value}</Box>
-                      <Box fontSize={24} fontWeight={600} color={theme.accent2} letterSpacing={2}>{t.label}</Box>
+                      <Box alignItems="center">
+                        <Box fontSize={24} fontWeight={600} color={theme.accent2} letterSpacing={2}>{t.label}</Box>
+                        {t.rank && (
+                          <RankBadge rank={t.rank} background={theme.accent} color={theme.onAccent} size={17} short={perRow > 4} marginLeft={8} />
+                        )}
+                      </Box>
                     </Box>
                   ))}
                 </Box>

@@ -38,6 +38,12 @@ export type Honors = {
   allStarLeague: "AL" | "NL" | null;
 };
 
+/** All-time top-ten ranks, by the stat's label on the card. */
+export type Ranks = {
+  hitting?: Record<string, number>;
+  pitching?: Record<string, number>;
+};
+
 export type Player = {
   id: string;
   name: string;
@@ -51,6 +57,7 @@ export type Player = {
   actionUrl?: string | null;
   /** The outline of the player in `photoUrl`, as an SVG path. */
   cutout?: string | null;
+  ranks?: Ranks;
   honors: Honors;
   hitting: HitterCareer | null;
   pitching: PitcherCareer | null;
@@ -75,9 +82,19 @@ export function buildAwardTiles(h: Honors): AwardTile[] {
   return tiles;
 }
 
-export type StatTile = { label: string; value: string };
+export type StatTile = {
+  label: string;
+  value: string;
+  /** Their all-time rank in this stat, when it's in the top ten. */
+  rank?: number;
+};
 
-export function buildHittingTiles(h: HitterCareer): StatTile[] {
+function withRanks(tiles: StatTile[], ranks: Record<string, number> | undefined): StatTile[] {
+  if (!ranks) return tiles;
+  return tiles.map((t) => (ranks[t.label] ? { ...t, rank: ranks[t.label] } : t));
+}
+
+export function buildHittingTiles(h: HitterCareer, ranks?: Record<string, number>): StatTile[] {
   const tiles: StatTile[] = [
     { label: "AVG", value: h.avg },
     { label: "OBP", value: h.obp },
@@ -91,10 +108,10 @@ export function buildHittingTiles(h: HitterCareer): StatTile[] {
   ];
   if (h.opsPlus !== null) tiles.push({ label: "OPS+", value: String(h.opsPlus) });
   if (h.warBat !== null) tiles.push({ label: "WAR", value: h.warBat.toFixed(1) });
-  return tiles;
+  return withRanks(tiles, ranks);
 }
 
-export function buildPitchingTiles(p: PitcherCareer): StatTile[] {
+export function buildPitchingTiles(p: PitcherCareer, ranks?: Record<string, number>): StatTile[] {
   const tiles: StatTile[] = [
     { label: "W", value: String(p.w) },
     { label: "L", value: String(p.l) },
@@ -106,5 +123,5 @@ export function buildPitchingTiles(p: PitcherCareer): StatTile[] {
   ];
   if (p.eraPlus !== null) tiles.push({ label: "ERA+", value: String(p.eraPlus) });
   if (p.warPit !== null) tiles.push({ label: "WAR", value: p.warPit.toFixed(1) });
-  return tiles;
+  return withRanks(tiles, ranks);
 }

@@ -6,6 +6,7 @@ import {
   buildPitchingTiles,
 } from "../../types";
 import { primaryTeamLogoUrl } from "@/lib/teams/logos";
+import { RankBadge } from "../shared";
 
 const BG = "#f8f8f6";
 const FG = "#0a0a0a";
@@ -31,8 +32,13 @@ function StatRow({ tile }: { tile: StatTile }) {
         borderTop: `1px solid #e6e6e1`,
       }}
     >
-      <div style={{ display: "flex", fontSize: 13, letterSpacing: 4, textTransform: "uppercase", color: MUTED }}>
-        {tile.label}
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <div style={{ display: "flex", fontSize: 13, letterSpacing: 4, textTransform: "uppercase", color: MUTED }}>
+          {tile.label}
+        </div>
+        {tile.rank && (
+          <RankBadge rank={tile.rank} size={11} background={FG} color={BG} marginLeft={6} />
+        )}
       </div>
       <div style={{ display: "flex", fontSize: valueSize(tile.value), fontWeight: 900, lineHeight: 1 }}>
         {tile.value}
@@ -43,8 +49,8 @@ function StatRow({ tile }: { tile: StatTile }) {
 
 export function MinimalistBack({ player }: { player: Player }) {
   const sections: Array<{ title: string; tiles: StatTile[] }> = [];
-  if (player.hitting) sections.push({ title: "Batting", tiles: buildHittingTiles(player.hitting) });
-  if (player.pitching) sections.push({ title: "Pitching", tiles: buildPitchingTiles(player.pitching) });
+  if (player.hitting) sections.push({ title: "Batting", tiles: buildHittingTiles(player.hitting, player.ranks?.hitting) });
+  if (player.pitching) sections.push({ title: "Pitching", tiles: buildPitchingTiles(player.pitching, player.ranks?.pitching) });
   const awards = buildAwardTiles(player.honors);
   const logo = primaryTeamLogoUrl(player.team);
 
