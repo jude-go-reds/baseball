@@ -11,7 +11,7 @@ export async function CardOfTheDay() {
 
   return (
     <section className="flex flex-col items-center gap-3">
-      <h2 className="text-xl font-semibold">Card of the day</h2>
+      <h2 className="text-xl font-semibold">Reds card of the day</h2>
       <Link href={`/card/${player.id}`} className="flex flex-col items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -22,7 +22,8 @@ export async function CardOfTheDay() {
           className="rounded-xl shadow-lg"
         />
         <span className="text-sm text-gray-600 dark:text-gray-300">
-          {player.name}, born on this day in {birthYear}
+          {player.name}
+          {birthYear !== null && `, born on this day in ${birthYear}`}
         </span>
       </Link>
     </section>
